@@ -1,6 +1,6 @@
 # SkandaMart backend
 
-Django 6.1 and Django REST Framework. It runs the API for the website and mobile app, and the admin panel at `/admin/`.
+Django 5.2 and Django REST Framework. It runs the API for the website and mobile app, and the admin panel at `/admin/`.
 
 ## Run it on your computer
 
@@ -26,7 +26,7 @@ Until WhatsApp and email are connected, login codes are printed in this terminal
 
 ### MySQL
 
-You need MySQL 8.4 or newer, running. Put these in `.env`, with the password in single quotes:
+You need MySQL 8.0 or newer, running. Put these in `.env`, with the password in single quotes:
 
 ```bash
 MYSQL_DATABASE=skandamart
