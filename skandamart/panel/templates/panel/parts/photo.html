@@ -1,0 +1,9 @@
+{% load panel %}<p class="mb-1.5 font-bold">{{ f.label }}</p>
+<div class="flex flex-wrap items-center gap-4" data-photo>
+  <div data-preview class="flex size-28 items-center justify-center overflow-hidden rounded-xl bg-lilac">{% if item %}{% picture item "size-20" %}{% endif %}</div>
+  <div class="flex flex-col items-start">
+    <label class="btn-line cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">{% icon "upload" "size-4" %}{% if item.image %}Change photo{% else %}Choose photo{% endif %}<input type="file" name="{{ f.html_name }}" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+    {% if item.image %}<label class="flex min-h-11 items-center gap-2 font-semibold">{{ remove }}{{ remove.label }}</label>{% endif %}
+  </div>
+</div>
+<p class="mt-2 text-sm {% if f.errors %}font-semibold text-alert{% else %}text-grey{% endif %}" {% if f.errors %}role="alert"{% endif %}>{% if f.errors %}{{ f.errors.0 }}{% else %}JPG, PNG or WebP, up to 8 MB. A square photo on a plain background works best.{% endif %}</p>

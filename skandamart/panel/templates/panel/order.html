@@ -1,0 +1,52 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}Order {{ order.number }}{% endblock %}{% block heading %}Order {{ order.number }}{% endblock %}
+{% block back %}<a href="{% url 'panel:orders' %}" class="mb-1 inline-flex min-h-11 items-center gap-2 font-bold text-plum hover:underline print:hidden">{% icon "back" "size-4" %}Orders</a>{% endblock %}
+{% block actions %}{% if order.status != "cancelled" and order.status != "awaiting_payment" %}<a class="btn-line" href="{% url 'panel:labels' %}?order={{ order.number }}">{% icon "printer" "size-4" %}Parcel sticker</a>{% endif %}{% if order.invoice or order.status != "cancelled" and order.status != "awaiting_payment" %}<a class="btn-line" href="{% url 'panel:invoice' order.number %}">{% icon "orders" "size-4" %}Invoice</a>{% endif %}<button type="button" data-print class="btn-line">{% icon "printer" "size-4" %}Packing slip</button>{% endblock %}
+{% block content %}
+<div class="grid items-start gap-6 *:min-w-0 lg:grid-cols-[1fr_21rem] print:block">
+  <div class="mb-6 hidden print:block">{% include "panel/logo.html" with class="h-10 w-auto" tone="light" %}</div>
+  <div class="space-y-6">
+    <section class="card print:hidden">
+      <div class="flex flex-wrap items-center gap-3">{{ order|order_tag }}{% if back %}{{ back|return_tag }}{% endif %}{% if order.is_sample %}<span class="text-sm text-grey">Sample order</span>{% endif %}</div>
+      <div class="mt-4 flex flex-wrap gap-3">
+        {% if order.status == "new" %}{% include "panel/parts/act.html" with action="packed" text="Mark as packed" look="btn-main" %}{% endif %}
+        {% if order.status == "packed" %}<button type="button" data-dialog="ship" class="btn-main">Mark as shipped</button>{% endif %}
+        {% if order.status == "shipped" %}{% include "panel/parts/act.html" with action="delivered" text="Mark as delivered" look="btn-main" %}{% endif %}
+        {% if order.payment_status == "refund_due" %}<button type="button" data-dialog="refund" class="btn-main">{% if payment %}Refund {{ refund_amount|rupees }}{% else %}Mark refund as paid{% endif %}</button>{% endif %}
+        {% if order.status == "delivered" and not back %}<button type="button" data-dialog="return" class="btn-line">Record a return</button>{% endif %}
+        {% if back.status == "requested" %}{% include "panel/parts/act.html" with action="received" text="Item is back" look="btn-main" %}{% endif %}
+        {% if back.status == "received" %}<button type="button" data-dialog="restock" class="btn-main">Refund {{ back.amount|rupees }}</button>{% endif %}
+        {% if back.status == "requested" or back.status == "received" %}{% include "panel/parts/act.html" with action="declined" text="Decline return" look="btn-line" %}{% endif %}
+        {% if order.status == "new" or order.status == "packed" or order.status == "shipped" %}<button type="button" data-dialog="cancel" class="min-h-12 px-2 font-bold text-alert underline">Cancel order</button>{% endif %}
+        {% if order.status == "awaiting_payment" %}<p class="text-grey">The customer hasn’t paid yet. If they don’t, this order cancels itself and its stock is released.</p>{% endif %}
+      </div>
+      {% if order.cancel_reason %}<p class="mt-4"><b>Reason for cancelling:</b> {{ order.cancel_reason }}</p>{% endif %}{% if back %}<p class="mt-4"><b>Return reason:</b> {{ back.reason }}</p>{% endif %}
+    </section>
+    <section class="card"><h2 class="mb-4 text-xl">Items</h2>
+      <ul class="divide-y divide-line">{% for i in order.items.all %}<li class="flex justify-between gap-4 py-3 first:pt-0"><span>{% if i.product_id %}<a href="{% url 'panel:product' i.product_id %}" class="font-bold hover:underline">{{ i.name }}</a>{% else %}<b>{{ i.name }}</b>{% endif %}<span class="block text-grey">{% if i.size %}Size {{ i.size }}, {% endif %}{{ i.price|rupees }} × {{ i.qty }}</span></span><b class="tabular-nums">{{ i.amount|rupees }}</b></li>{% endfor %}</ul>
+      <dl class="space-y-2 border-t-2 border-line pt-4 tabular-nums">
+        <div class="flex justify-between"><dt>Items</dt><dd class="font-semibold">{{ order.subtotal|rupees }}</dd></div>
+        {% if order.discount %}<div class="flex justify-between"><dt>Coupon {{ order.coupon_code }}</dt><dd class="font-semibold">−{{ order.discount|rupees }}</dd></div>{% endif %}
+        <div class="flex justify-between"><dt>Delivery</dt><dd class="font-semibold">{% if order.delivery %}{{ order.delivery|rupees }}{% else %}Free{% endif %}</dd></div>
+        <div class="flex justify-between text-xl font-extrabold"><dt>Total</dt><dd>{{ order.total|rupees }}</dd></div>
+      </dl></section>
+    <section class="card print:hidden"><h2 class="mb-4 text-xl">History</h2>
+      <ol class="space-y-4 border-l-4 border-lilac pl-5">{% for e in order.events.all reversed %}<li class="{% if forloop.first %}font-bold{% endif %}"><span class="block first-letter:uppercase">{% if e.status == "awaiting_payment" %}awaiting payment{% else %}{{ e.status }}{% endif %}</span><span class="text-sm font-medium text-grey">{{ e.at|day_time }}, {{ e.by }}</span></li>{% endfor %}</ol></section>
+  </div>
+  <div class="space-y-6 print:mt-6">
+    <section class="card"><h2 class="mb-4 text-xl">Deliver to</h2>
+      <address class="leading-relaxed not-italic"><b>{{ order.name }}</b><br>{{ order.line1 }}<br>{% if order.landmark %}Near {{ order.landmark }}<br>{% endif %}{{ order.city }}, {{ order.state }} {{ order.pincode }}<br><a href="tel:+91{{ order.phone }}" class="font-bold text-plum underline">{{ order.phone|phone }}</a></address>
+      <a class="btn-line mt-4 mr-2 print:hidden" href="{% url 'panel:chats' %}?customer={{ order.user_id }}">{% icon "chat" "size-4" %}Message customer</a>
+      {% if order.latitude is not None %}<a class="btn-line mt-4 print:hidden" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ order.latitude|stringformat:'s' }}%2C{{ order.longitude|stringformat:'s' }}">{% icon "pin" "size-4" %}Open in Google Maps</a>{% endif %}</section>
+    <section class="card"><h2 class="mb-4 text-xl">Payment</h2><p class="font-bold">{{ order.get_payment_method_display }}</p><p class="text-grey">{{ order.get_payment_status_display }}</p>{% if payment %}<p class="mt-2 text-sm break-all text-grey print:hidden">Razorpay {{ payment.razorpay_payment_id }}</p>{% endif %}</section>
+    {% if order.tracking %}<section class="card"><h2 class="mb-4 text-xl">Courier</h2><p class="font-bold">{{ order.courier }}</p><p class="break-all text-grey">{{ order.tracking }}</p></section>{% endif %}
+    {% if order.messages.all %}<section class="card print:hidden"><h2 class="mb-4 text-xl">WhatsApp updates</h2><ul class="space-y-3">{% for m in order.messages.all %}<li class="flex justify-between gap-3"><span class="first-letter:uppercase">{{ m.kind|cut:"order_" }}</span><b class="{% if m.status == 'failed' %}text-alert{% else %}text-grey{% endif %}" title="{{ m.error }}">{{ m.get_status_display }}</b></li>{% endfor %}</ul></section>{% endif %}
+    <section class="card print:hidden"><h2 class="mb-4 text-xl">Private note</h2><form method="post">{% csrf_token %}{% field forms.note.note %}<button name="action" value="note" class="btn-line mt-1">Save note</button></form></section>
+  </div>
+</div>
+<dialog id="ship" class="dialog" aria-label="Ship this order"{% if opened == "ship" %} data-open{% endif %}>{% include "panel/parts/dialog_head.html" with name="Ship this order" %}<form method="post" novalidate data-once class="space-y-3">{% csrf_token %}{% field forms.ship.courier %}{% field forms.ship.tracking %}<button name="action" value="shipped" class="btn-main">Mark as shipped</button></form></dialog>
+<dialog id="return" class="dialog" aria-label="Record a return"{% if opened == "return" %} data-open{% endif %}>{% include "panel/parts/dialog_head.html" with name="Record a return" %}<form method="post" novalidate data-once class="space-y-3">{% csrf_token %}{% field forms.return.reason %}<button name="action" value="requested" class="btn-main">Record return</button></form></dialog>
+<dialog id="cancel" class="dialog" aria-label="Cancel this order?">{% include "panel/parts/dialog_head.html" with name="Cancel this order?" %}<p>The items go back into stock. {% if order.payment_status == "paid" %}The customer has paid, so a refund will be due. {% endif %}This can’t be undone.</p><div class="mt-5 flex gap-3">{% include "panel/parts/act.html" with action="cancelled" text="Cancel order" look="btn-alert" %}<button type="button" data-close class="min-h-12 px-3 font-bold underline">Keep order</button></div></dialog>
+<dialog id="refund" class="dialog" aria-label="Refund">{% include "panel/parts/dialog_head.html" with name="Refund" %}<p>{% if payment %}Razorpay sends {{ refund_amount|rupees }} back to the way the customer paid. This can’t be undone.{% else %}Send {{ refund_amount|rupees }} to the customer first. This records that you’ve done it.{% endif %}</p><div class="mt-5">{% if payment %}{% include "panel/parts/act.html" with action="refund" text="Send refund" look="btn-main" %}{% else %}{% include "panel/parts/act.html" with action="refund" text="Record refund" look="btn-main" %}{% endif %}</div></dialog>
+{% if back %}<dialog id="restock" class="dialog" aria-label="Refund this return">{% include "panel/parts/dialog_head.html" with name="Refund this return" %}<form method="post" data-once class="space-y-3">{% csrf_token %}<p>{% if payment %}Razorpay sends {{ back.amount|rupees }} back to the way the customer paid.{% else %}Send {{ back.amount|rupees }} to the customer first. This records that you’ve done it.{% endif %}</p>{% field forms.restock.restock %}<button name="action" value="refunded" class="btn-main">{% if payment %}Send refund{% else %}Record refund{% endif %}</button></form></dialog>{% endif %}
+{% endblock %}

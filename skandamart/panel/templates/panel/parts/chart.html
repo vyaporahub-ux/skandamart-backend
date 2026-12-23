@@ -1,0 +1,21 @@
+{% load panel %}<figure>
+  <div class="flex gap-3" aria-hidden="true">
+    <div class="flex h-56 flex-col justify-between text-right text-sm text-grey tabular-nums">{% for t in chart.ticks %}<span class="-my-2.5">{{ t.name }}</span>{% endfor %}</div>
+    <div class="min-w-0 grow">
+      <div class="relative h-56">
+        {% for t in chart.ticks %}<div class="absolute inset-x-0 border-t border-line" style="bottom:{{ t.at }}%"></div>{% endfor %}
+        <div class="absolute inset-0 flex items-end">
+          {% for b in chart.bars %}<div class="group relative flex h-full flex-1 items-end justify-center px-px hover:bg-mist">
+            <div class="w-full max-w-6 rounded-t bg-plum group-hover:bg-violet" style="height:{{ b.height }}%"></div>
+            <div class="pointer-events-none absolute top-0 z-10 hidden rounded-lg bg-ink px-3 py-2 text-sm whitespace-nowrap text-white group-hover:block {% if b.left %}left-full{% else %}right-full{% endif %}"><b class="block text-base">{{ b.sales|rupees }}</b>{{ b.tip }}<br>{{ b.label }}</div>
+          </div>{% endfor %}
+        </div>
+      </div>
+      <div class="mt-2 flex justify-between text-sm text-grey">{% for name in chart.names %}<span>{{ name }}</span>{% endfor %}</div>
+    </div>
+  </div>
+  <details class="mt-4"><summary class="inline-flex min-h-11 items-center font-bold text-plum underline">See the numbers</summary>
+    <div class="mt-2 max-h-72 overflow-y-auto"><table class="w-full text-left"><thead class="text-sm text-grey"><tr><th class="py-1.5">{% if chart.by_week %}Week{% else %}Day{% endif %}</th><th class="py-1.5 text-right">Orders</th><th class="py-1.5 text-right">Sales</th></tr></thead>
+      <tbody class="divide-y divide-line">{% for b in chart.rows %}<tr><td class="py-1.5">{{ b.label }}</td><td class="py-1.5 text-right tabular-nums">{{ b.orders }}</td><td class="py-1.5 text-right tabular-nums">{{ b.sales|rupees }}</td></tr>{% endfor %}</tbody></table></div>
+  </details>
+</figure>

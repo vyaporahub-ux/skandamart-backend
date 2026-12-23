@@ -1,0 +1,41 @@
+{% extends "panel/base.html" %}{% load panel %}
+{% block title %}Admin login{% endblock %}
+{% block body %}
+<main class="grid min-h-dvh bg-white max-lg:grid-rows-[auto_1fr] lg:grid-cols-2">
+  <div class="on-plum flex items-center justify-center overflow-hidden bg-plum px-6 py-8 lg:relative">
+    <div class="lg:hidden">{% include "panel/logo.html" with class="h-9 w-auto" %}</div>
+    <div class="hidden w-full max-w-lg lg:block">{% include "panel/logo.html" with class="w-full" symbol=True %}<p class="mt-10 text-3xl font-extrabold text-white">SkandaMart admin</p><p class="mt-2 text-lg text-lilac">Orders, products and customers in one place.</p></div>
+  </div>
+  <div class="flex items-start justify-center px-5 py-10 sm:items-center"><div class="w-full max-w-md space-y-4">
+    {% if notice %}<p role="status" class="rounded-xl bg-success-soft px-4 py-3 font-semibold text-success">{{ notice }}</p>{% endif %}
+    {% if message %}<p role="status" class="rounded-xl bg-success-soft px-4 py-3 font-semibold text-success">{{ message }}</p>{% endif %}
+    <form method="post" novalidate class="space-y-4">{% csrf_token %}
+    {% if step == "password" %}
+      <h1 class="text-3xl">Admin login</h1>
+      {% if no_owner %}<p class="rounded-xl bg-lilac p-4 text-sm font-semibold">There is no admin yet. Run <code>python manage.py createsuperuser</code> in the terminal, then log in here.</p>{% endif %}
+      {% field form.email autofocus=True %}{% field form.password %}{% include "panel/parts/form_error.html" %}
+      <button class="btn-main h-14 w-full text-lg" data-busy="Checking…">Continue</button>
+      <p class="text-center"><a class="inline-flex min-h-11 items-center font-bold text-plum underline" href="{% url 'panel:forgot' %}">Forgot password?</a></p>
+    {% elif step == "code" %}
+      <h1 class="text-3xl">Check your email</h1>
+      <p class="text-grey"><span class="mr-2 inline-block align-middle">{% icon "mail" %}</span>{% if test_mode %}Code created for{% else %}We sent a code to{% endif %} <b class="break-all text-ink">{{ email }}</b>.</p>
+      {% if test_mode %}<p class="rounded-xl bg-lilac p-4 text-sm font-semibold">Test mode: email isn’t connected yet. Your code is in the terminal where Django is running.</p>{% endif %}
+      {% field form.code autofocus=True %}{% include "panel/parts/form_error.html" %}
+      <button class="btn-main h-14 w-full text-lg" data-busy="Checking…">Log in</button>
+    {% elif step == "forgot" %}
+      <h1 class="text-3xl">Reset your password</h1>
+      <p class="text-grey">Enter your admin email. If it belongs to the team, we’ll send a code to it. New team members also start here.</p>
+      {% field form.email autofocus=True %}{% include "panel/parts/form_error.html" %}
+      <button class="btn-main h-14 w-full text-lg" data-busy="Sending…">Send code</button>
+    {% else %}
+      <h1 class="text-3xl">Choose a new password</h1>
+      <p class="text-grey">If <b class="break-all text-ink">{{ email }}</b> belongs to the team, a code is on its way.</p>
+      {% if test_mode %}<p class="rounded-xl bg-lilac p-4 text-sm font-semibold">Test mode: email isn’t connected yet. Your code is in the terminal where Django is running.</p>{% endif %}
+      {% field form.code autofocus=True %}{% field form.password %}{% include "panel/parts/form_error.html" %}
+      <button class="btn-main h-14 w-full text-lg" data-busy="Saving…">Save password</button>
+    {% endif %}
+    </form>
+    {% if step == "code" or step == "reset" %}<form method="post" class="text-center">{% csrf_token %}<button name="resend" value="1" data-wait="{{ wait }}" class="min-h-11 font-bold text-plum underline disabled:text-grey disabled:no-underline">Send a new code</button></form>{% endif %}
+    {% if step != "password" %}<p class="text-center"><a class="inline-flex min-h-11 items-center font-bold text-plum underline" href="{% url 'panel:login' %}">{% if step == "code" %}Use a different account{% else %}Back to login{% endif %}</a></p>{% endif %}
+  </div></div>
+</main>{% endblock %}

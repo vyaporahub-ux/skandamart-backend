@@ -1,0 +1,54 @@
+{% extends "panel/shell.html" %}{% load panel static %}
+{% block scripts %}{{ block.super }}<script src="{% static 'panel/editor.js' %}" defer></script>{% endblock %}
+{% block title %}{% firstof product.name "Add product" %}{% endblock %}
+{% block heading %}{% firstof product.name "Add product" %}{% endblock %}
+{% block back %}<a href="{% url 'panel:products' %}" class="mb-1 inline-flex min-h-11 items-center gap-2 font-bold text-plum hover:underline">{% icon "back" "size-4" %}Products</a>{% endblock %}
+{% block actions %}{% if shop_link %}<a class="btn-line" href="{{ shop_link }}" target="_blank" rel="noopener">{% icon "external" "size-4" %}View on the shop</a>{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate data-guard class="grid items-start gap-6 *:min-w-0 lg:grid-cols-[1fr_21rem]">{% csrf_token %}
+  <div class="space-y-6">
+    <section class="card"><h2 class="mb-4 text-xl">Product</h2><div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+      {% field form.name wide=True %}
+      {% include "panel/parts/slug.html" with prefix="/product/" name_id="id_name" item=product %}
+      {% field form.category %}
+      <div>
+        <label for="id_subcategory" class="mb-1.5 block font-bold">Subcategory</label>
+        <select name="subcategory" id="id_subcategory" data-follows="id_category" class="field {% if form.subcategory.errors %}border-alert{% endif %}" aria-describedby="id_subcategory_help">
+          <option value="">None</option>
+          {% for s in subs %}<option value="{{ s.pk }}" data-parent="{{ s.category_id }}"{% if s.pk|stringformat:"d" == chosen_sub %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+        <p id="id_subcategory_help" class="mt-1 text-sm font-semibold text-alert">{{ form.subcategory.errors.0 }}</p>
+      </div>
+      {% field form.details wide=True %}
+      {% field form.sizes wide=True %}
+    </div></section>
+    <section class="card">{% include "panel/parts/editor.html" with f=form.description heading="Description" hint="Tell customers about the material, the size, how to use it and how to care for it. It shows on the product's page." placeholder="Describe the product" %}</section>
+    <section class="card"><h2 class="mb-4 text-xl">Price and stock</h2><div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">{% field form.price %}{% field form.mrp %}{% field form.stock %}{% field form.sku %}</div></section>
+    <section class="card"><h2 class="mb-4 text-xl">Tax and legal details</h2><div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">{% field form.origin %}{% field form.seller %}{% field form.hsn %}{% field form.gst_rate %}</div></section>
+    {% include "panel/parts/seo.html" with prefix="/product/" name_id="id_name" text_id="id_description" %}
+  </div>
+  <div class="space-y-6">
+    <section class="card" data-photo><h2 class="mb-4 text-xl">Photos</h2>
+      {% if product.images.all %}<ul class="mb-4 space-y-3">{% for image in product.images.all %}
+        <li class="flex items-center gap-3"><img src="{{ image.file.url }}" alt="Photo {{ forloop.counter }}" class="size-20 shrink-0 rounded-xl bg-lilac object-contain">
+          <span class="grid"><label class="flex min-h-9 items-center gap-2 font-semibold"><input type="radio" name="main_photo" value="{{ image.pk }}" class="size-5 accent-plum"{% if forloop.first %} checked{% endif %}>Main photo</label>
+          <label class="flex min-h-9 items-center gap-2 font-semibold"><input type="checkbox" name="remove_photo" value="{{ image.pk }}" class="size-5 accent-alert">Remove</label></span></li>{% endfor %}</ul>
+      {% elif product %}<div class="mb-4 flex size-28 items-center justify-center rounded-xl bg-lilac">{% picture product "size-20" %}</div>{% endif %}
+      <div data-preview class="mb-4 flex flex-wrap gap-2 empty:hidden"></div>
+      <label class="btn-line w-full cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">{% icon "upload" "size-4" %}Add photos<input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+      <p class="mt-2 text-sm {% if form.photos.errors %}font-semibold text-alert{% else %}text-grey{% endif %}">{% if form.photos.errors %}{{ form.photos.errors.0 }}{% else %}JPG, PNG or WebP, up to 8 photos. Square photos on a plain background work best.{% endif %}</p>
+      <div class="mt-4">{% field form.photo_urls %}</div>
+    </section>
+    <section class="card">{% field form.is_active %}{% field form.is_featured %}{% field form.is_returnable %}</section>
+    <section class="card">
+      {% if form.errors %}<p role="alert" class="mb-3 font-semibold text-alert">Check the marked fields. If you chose photos, choose them again.</p>{% endif %}
+      <button class="btn-main h-14 w-full text-lg" data-busy="Saving…">{% if product %}Save changes{% else %}Add product{% endif %}</button>
+      {% if product %}<button type="button" data-dialog="delete" class="mt-2 min-h-11 w-full font-bold text-alert underline">Delete product</button>{% endif %}
+    </section>
+  </div>
+</form>
+{% if product %}<dialog id="delete" class="dialog" aria-label="Delete {{ product.name }}?">{% include "panel/parts/dialog_head.html" with name="Delete this product?" %}
+  <p><b>{{ product.name }}</b> disappears from the shop for good. Past orders keep their details. To take it off sale for a while, turn off “Show on the shop” instead.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}<button name="delete" value="1" class="btn-alert">Delete</button><button type="button" data-close class="min-h-12 px-3 font-bold underline">Keep it</button></form></dialog>{% endif %}
+{% include "panel/parts/editor_dialogs.html" %}
+{% endblock %}

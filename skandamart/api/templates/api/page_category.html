@@ -1,0 +1,3 @@
+{% extends "api/page_base.html" %}{% load humanize %}{% block main %}<h1 class="text-3xl">{{ heading }}</h1>
+{% if subs %}<ul>{% for s in subs %}<li><a href="/category/{{ slug }}/{{ s.slug }}">{{ s.name }}</a></li>{% endfor %}</ul>{% endif %}
+<ul>{% for p in products %}<li><a href="/product/{{ p.slug }}">{{ p.name }}</a> ₹{{ p.price|intcomma }}</li>{% endfor %}</ul>{% endblock %}

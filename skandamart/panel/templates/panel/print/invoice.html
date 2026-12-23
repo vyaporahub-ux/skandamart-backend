@@ -1,0 +1,26 @@
+{% extends "panel/print/base.html" %}{% load panel %}
+{% block title %}Invoice {{ invoices.0.order.number }}{% endblock %}
+{% block body %}
+<nav class="bar" aria-label="Print">{% if back %}<a href="{{ back }}">Back</a>{% endif %}<span>To keep a copy, choose “Save as PDF” in the print window.</span><button type="button" data-print>Print or save as PDF</button></nav>
+{% for invoice in invoices %}{% with d=invoice.data %}
+<article class="invoice">
+  <header>{% include "panel/logo.html" with class="" tone="light" %}
+    <div><h1>{{ d.title }}</h1><p>Original for recipient</p>{% if invoice.order.status == "cancelled" %}<p><span class="stamp">ORDER CANCELLED</span></p>{% elif invoice.order.return_request.status == "refunded" %}<p><span class="stamp">RETURNED</span></p>{% endif %}</div></header>
+  <section class="parties">
+    <div><h2>Sold by</h2><b>{{ d.seller.name }}</b><br>{{ d.seller.address }}<br>{{ d.seller.city }}, {{ d.seller.state }} {{ d.seller.pincode }}{% if d.seller.gstin %}<br>GSTIN <b>{{ d.seller.gstin }}</b>{% endif %}</div>
+    <dl><dt>Invoice number</dt><dd>{{ invoice.number }}</dd><dt>Invoice date</dt><dd>{{ invoice.issued_on|day }}</dd><dt>Order number</dt><dd>{{ d.order.number }}</dd><dt>Order date</dt><dd>{{ d.order.date|as_day }}</dd><dt>Payment</dt><dd>{{ d.order.payment }}</dd></dl>
+    <div><h2>Billing and delivery address</h2><b>{{ d.buyer.name }}</b><br>{{ d.buyer.address }}<br>{{ d.buyer.city }}, {{ d.buyer.state }} {{ d.buyer.pincode }}<br>{{ d.buyer.phone|phone }}</div>
+    <dl><dt>Place of supply</dt><dd>{{ d.buyer.state }} ({{ d.buyer.code }})</dd>{% if d.has_tax %}<dt>Reverse charge</dt><dd>No</dd>{% endif %}</dl>
+  </section>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th>{% if d.sum.discount %}<th scope="col">Discount</th>{% endif %}{% if d.sum.delivery %}<th scope="col">Delivery</th>{% endif %}{% if d.has_tax %}<th scope="col">Taxable value</th>{% if d.same_state %}<th scope="col">CGST</th><th scope="col">{{ d.state_tax }}</th>{% else %}<th scope="col">IGST</th>{% endif %}{% endif %}<th scope="col">Total</th></tr></thead>
+    <tbody>{% for l in d.lines %}<tr><td><b>{{ l.name }}</b>{% if l.size or l.hsn %}<small>{% if l.size %}Size {{ l.size }}{% if l.hsn %}, {% endif %}{% endif %}{% if l.hsn %}HSN {{ l.hsn }}{% endif %}</small>{% endif %}</td><td>{{ l.qty }}</td><td>{{ l.gross|paise }}{% if l.qty > 1 %}<small>{{ l.price|paise }} each</small>{% endif %}</td>{% if d.sum.discount %}<td>−{{ l.discount|paise }}</td>{% endif %}{% if d.sum.delivery %}<td>{{ l.delivery|paise }}</td>{% endif %}{% if d.has_tax %}<td>{{ l.taxable|paise }}</td>{% if d.same_state %}<td>{{ l.tax|half|paise }}<small>{{ l.rate|half|percent }}</small></td><td>{{ l.tax|half|paise }}<small>{{ l.rate|half|percent }}</small></td>{% else %}<td>{{ l.tax|paise }}<small>{{ l.rate|percent }}</small></td>{% endif %}{% endif %}<td><b>{{ l.total|paise }}</b></td></tr>{% endfor %}</tbody>
+    <tfoot><tr><td>Total</td><td></td><td>{{ d.sum.gross|paise }}</td>{% if d.sum.discount %}<td>−{{ d.sum.discount|paise }}</td>{% endif %}{% if d.sum.delivery %}<td>{{ d.sum.delivery|paise }}</td>{% endif %}{% if d.has_tax %}<td>{{ d.sum.taxable|paise }}</td>{% if d.same_state %}<td>{{ d.sum.tax|half|paise }}</td><td>{{ d.sum.tax|half|paise }}</td>{% else %}<td>{{ d.sum.tax|paise }}</td>{% endif %}{% endif %}<td>{{ d.sum.total|paise }}</td></tr></tfoot>
+  </table></div>
+  <section class="end">
+    <div><p class="grand">Total ₹{{ d.sum.total|paise }}</p><p>{{ d.words }}</p><p>{% if d.has_tax %}Prices include GST.{% else %}The seller is not registered for GST, so no tax is charged.{% endif %}</p></div>
+    <div class="sign">For <b>{{ d.seller.name }}</b><div></div>Authorised signatory</div>
+  </section>
+  {% if d.seller.phone or d.seller.email %}<footer>Questions about this order? {{ d.seller.phone }}{% if d.seller.phone and d.seller.email %}, {% endif %}{{ d.seller.email }}</footer>{% endif %}
+</article>{% endwith %}{% endfor %}
+{% endblock %}

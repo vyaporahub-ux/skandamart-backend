@@ -1,0 +1,44 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block content %}
+<div data-chats class="group/chats overflow-hidden rounded-2xl border border-line bg-white lg:grid lg:h-[calc(100dvh-9.5rem)] lg:min-h-112 lg:grid-cols-[20rem_1fr]">
+  <section aria-label="Conversations" class="flex min-h-0 min-w-0 flex-col max-lg:h-[calc(100dvh-13rem)] max-lg:min-h-96 max-lg:group-data-chosen/chats:hidden lg:border-r lg:border-line">
+    <div class="space-y-3 border-b border-line p-4">
+      <label class="relative block"><span class="sr-only">Search by name or phone</span><span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-grey">{% icon "search" "size-4" %}</span><input type="search" data-search maxlength="60" autocomplete="off" placeholder="Name or phone" class="field pl-11"></label>
+      <div role="group" aria-label="Show" class="flex gap-1 rounded-xl bg-mist p-1">
+        <button type="button" data-show="open" aria-pressed="true" class="min-h-11 flex-1 rounded-lg font-bold text-grey aria-pressed:bg-plum aria-pressed:text-white">Open</button>
+        <button type="button" data-show="closed" aria-pressed="false" class="min-h-11 flex-1 rounded-lg font-bold text-grey aria-pressed:bg-plum aria-pressed:text-white">Closed</button>
+      </div>
+    </div>
+    <ul data-list class="min-h-0 grow divide-y divide-line overflow-y-auto"></ul>
+    <p data-list-note role="status" class="px-5 py-10 text-center text-grey">Loading chats…</p>
+    <button type="button" data-more-chats hidden class="min-h-12 border-t border-line font-bold text-plum underline">Show more</button>
+  </section>
+
+  <section aria-label="Conversation" class="flex min-h-0 min-w-0 flex-col max-lg:h-[calc(100dvh-13rem)] max-lg:min-h-96 max-lg:not-group-data-chosen/chats:hidden">
+    <div data-none class="flex grow flex-col items-center justify-center gap-3 p-8 text-center text-grey group-data-chosen/chats:hidden">{% icon "chat" "size-10 text-violet" %}<p class="text-lg font-bold text-ink">Choose a conversation</p><p class="max-w-xs">To write to a customer first, open the customer or their order and choose the message button.</p></div>
+    <div class="flex min-h-0 grow flex-col not-group-data-chosen/chats:hidden">
+      <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+        <button type="button" data-leave aria-label="Back to all chats" class="icon-link -ml-2 lg:hidden">{% icon "back" %}</button>
+        <div class="min-w-0 grow"><h2 class="truncate text-xl"><a data-name class="hover:underline"></a></h2><p class="text-sm text-grey"><a data-phone class="whitespace-nowrap underline"></a><span data-orders></span></p></div>
+        <button type="button" data-toggle hidden class="btn-line min-h-11 px-4"></button>
+      </header>
+      <div data-scroll class="min-h-0 grow overflow-y-auto overscroll-contain bg-mist px-4 py-4 sm:px-5">
+        <div class="text-center"><button type="button" data-older hidden class="min-h-11 font-bold text-plum underline">Show older messages</button></div>
+        <ol data-messages role="log" aria-label="Messages" class="space-y-2"></ol>
+        <p data-seen class="mt-1 text-right text-sm text-grey"></p>
+      </div>
+      <p data-line role="status" class="min-h-7 shrink-0 bg-mist px-5 pb-2 text-sm text-grey"></p>
+      <p data-problem role="alert" class="bg-alert-soft px-5 py-2 font-semibold text-alert empty:hidden"></p>
+      <form data-write class="flex items-end gap-2 border-t border-line p-3">
+        <label class="grow"><span class="sr-only">Your reply</span><textarea data-text rows="1" maxlength="2000" placeholder="Write a reply" class="field block max-h-40 resize-none py-2.5 field-sizing-content"></textarea></label>
+        <button class="btn-main shrink-0">{% icon "send" "size-4" %}Send</button>
+      </form>
+    </div>
+  </section>
+
+  <template data-row><li><button type="button" class="flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-mist focus-visible:-outline-offset-2 aria-[current=true]:bg-lilac"><span class="min-w-0 grow"><span class="flex items-baseline justify-between gap-2"><b data-is="name" class="truncate"></b><span data-is="time" class="shrink-0 text-sm text-grey"></span></span><span class="mt-0.5 flex items-center justify-between gap-2"><span data-is="text" class="truncate text-grey"></span><span data-is="unread" class="shrink-0 rounded-full bg-plum px-2 text-sm font-bold text-white"></span></span></span></button></li></template>
+  <template data-day><li class="py-2 text-center text-sm font-bold text-grey"></li></template>
+  <template data-theirs><li class="flex flex-col items-start"><p data-is="text" class="max-w-[85%] rounded-2xl rounded-bl-md border border-line bg-white px-4 py-2.5 wrap-anywhere whitespace-pre-wrap"></p><span data-is="time" class="mt-0.5 px-1 text-sm text-grey"></span></li></template>
+  <template data-ours><li class="flex flex-col items-end"><p data-is="text" class="max-w-[85%] rounded-2xl rounded-br-md bg-plum px-4 py-2.5 wrap-anywhere whitespace-pre-wrap text-white"></p><span data-is="time" class="mt-0.5 px-1 text-sm text-grey"></span></li></template>
+</div>
+{% endblock %}

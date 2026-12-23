@@ -1,0 +1,13 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="icon" href="{% static 'panel/favicon.ico' %}" sizes="32x32">
+  <link rel="stylesheet" href="{% static 'panel/print.css' %}">
+  <script src="{% static 'panel/print.js' %}" defer></script>
+</head>
+<body>{% block body %}{% endblock %}</body>
+</html>

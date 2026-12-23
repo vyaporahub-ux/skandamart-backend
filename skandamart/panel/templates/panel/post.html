@@ -1,0 +1,41 @@
+{% extends "panel/shell.html" %}{% load panel static %}
+{% block scripts %}{{ block.super }}<script src="{% static 'panel/editor.js' %}" defer></script>{% endblock %}
+{% block title %}{% firstof saved_title "Write an article" %}{% endblock %}
+{% block heading %}{% firstof saved_title "Write an article" %}{% endblock %}
+{% block back %}<a href="{% url 'panel:posts' %}" class="mb-1 inline-flex min-h-11 items-center gap-2 font-bold text-plum hover:underline">{% icon "back" "size-4" %}Blog</a>{% endblock %}
+{% block actions %}{% if shop_link %}<a class="btn-line" href="{{ shop_link }}" target="_blank" rel="noopener">{% icon "external" "size-4" %}View on the shop</a>{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate data-guard class="grid items-start gap-6 *:min-w-0 lg:grid-cols-[1fr_21rem]">{% csrf_token %}
+  <div class="space-y-6">
+    <section class="card grid gap-3">
+      {% field form.title wide=True %}
+      {% include "panel/parts/slug.html" with prefix="/blog/" name_id="id_title" item=post %}
+      {% field form.summary wide=True %}
+    </section>
+    <section class="card">{% include "panel/parts/editor.html" with f=form.body heading="Article" hint="Start each part with a heading. Link to your products where they help the reader." placeholder="Write your article" %}</section>
+    {% include "panel/parts/seo.html" with prefix="/blog/" name_id="id_title" text_id="id_body" %}
+  </div>
+  <div class="space-y-6">
+    <section class="card">
+      <div class="mb-4 flex items-center justify-between"><h2 class="text-xl">Publish</h2>{{ status }}</div>
+      {% field form.published_at %}
+      {% if form.errors %}<p role="alert" class="my-3 font-semibold text-alert">Check the marked fields. If you chose a picture, choose it again.</p>{% endif %}
+      <button name="do" value="publish" class="btn-main mt-3 h-14 w-full text-lg" data-busy="Saving…">{% if is_published %}Save changes{% else %}Publish{% endif %}</button>
+      <button name="do" value="draft" class="btn-line mt-3 w-full" data-busy="Saving…">{% if is_published %}Take off the shop{% else %}Save as draft{% endif %}</button>
+      {% if post %}<button type="button" data-dialog="delete" class="mt-2 min-h-11 w-full font-bold text-alert underline">Delete article</button>{% endif %}
+    </section>
+    <section class="card" data-photo><h2 class="mb-1 text-xl">Main picture</h2><p class="mb-4 text-grey">Shows at the top, in the list and when the link is shared.</p>
+      <div data-preview class="mb-4 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-lilac text-plum">{% if post.image %}<img src="{{ post.image.url }}" alt="" class="size-full object-cover">{% else %}{% icon "picture" "size-8" %}{% endif %}</div>
+      <label class="btn-line w-full cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">{% icon "upload" "size-4" %}{% if post.image %}Change picture{% else %}Choose picture{% endif %}<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+      {% if post.image %}<label class="mt-1 flex min-h-11 items-center gap-2 font-semibold">{{ form.remove_photo }}Remove this picture</label>{% endif %}
+      <p class="mt-2 mb-4 text-sm {% if form.photo.errors %}font-semibold text-alert{% else %}text-grey{% endif %}">{% if form.photo.errors %}{{ form.photo.errors.0 }}{% else %}JPG, PNG or WebP, up to 8 MB. A wide picture, such as 1200 × 675, works best.{% endif %}</p>
+      {% field form.image_alt %}
+    </section>
+    <section class="card">{% field form.author %}</section>
+  </div>
+</form>
+{% if post %}<dialog id="delete" class="dialog" aria-label="Delete this article?">{% include "panel/parts/dialog_head.html" with name="Delete this article?" %}
+  <p><b>{{ saved_title }}</b> disappears for good, and links to it stop working. To hide it for a while, choose “Take off the shop” instead.</p>
+  <form method="post" class="mt-5 flex gap-3">{% csrf_token %}<button name="delete" value="1" class="btn-alert">Delete</button><button type="button" data-close class="min-h-12 px-3 font-bold underline">Keep it</button></form></dialog>{% endif %}
+{% include "panel/parts/editor_dialogs.html" %}
+{% endblock %}

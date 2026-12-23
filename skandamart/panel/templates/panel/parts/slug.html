@@ -1,0 +1,8 @@
+<div class="sm:col-span-2">
+  <label for="id_slug" class="mb-1.5 block font-bold">Web address</label>
+  <div class="flex rounded-xl border-2 {% if form.slug.errors %}border-alert{% else %}border-line{% endif %} bg-white focus-within:border-plum">
+    <span class="flex shrink-0 items-center pl-4 text-grey" aria-hidden="true">{{ prefix }}</span>
+    <input id="id_slug" name="slug" maxlength="70" autocomplete="off" autocapitalize="none" spellcheck="false" value="{{ form.slug.value|default:'' }}" data-slug-from="{{ name_id }}"{% if item %} data-saved{% endif %} aria-describedby="id_slug_help"{% if form.slug.errors %} aria-invalid="true"{% endif %} class="min-h-11 w-full min-w-0 rounded-xl bg-transparent pr-4 font-semibold focus:outline-none">
+  </div>
+  <p id="id_slug_help" class="mt-1 text-sm {% if form.slug.errors %}font-semibold text-alert{% else %}text-grey{% endif %}">{% if form.slug.errors %}{{ form.slug.errors.0 }}{% elif item %}If you change it, old links still lead here.{% else %}{{ form.slug.help_text }}{% endif %}</p>
+</div>

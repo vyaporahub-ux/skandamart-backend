@@ -1,0 +1,5 @@
+{% load panel %}<section class="card" data-seo data-name="{{ name_id }}" data-text="{{ text_id }}"><h2 class="text-xl">Search results</h2>
+  <p class="mb-4 text-grey">How this page may look on Google. Leave these empty to use the name and text above.</p>
+  <div class="mb-5 rounded-xl border border-line p-4" aria-label="Preview"><p class="truncate text-sm text-grey">SkandaMart › {{ prefix }}<span data-show-address></span></p><p data-show-title class="mt-1 text-xl font-semibold text-violet wrap-anywhere"></p><p data-show-text class="mt-1 text-grey wrap-anywhere"></p></div>
+  <div class="space-y-3"><div>{% field form.seo_title %}<p data-show-title-count class="-mt-1 text-right text-sm text-grey"></p></div><div>{% field form.seo_description %}<p data-show-text-count class="-mt-1 text-right text-sm text-grey"></p></div></div>
+</section>

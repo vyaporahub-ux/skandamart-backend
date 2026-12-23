@@ -1,0 +1,443 @@
+{
+ "categories": [
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "art": "pan"
+  },
+  {
+   "id": "bottles",
+   "name": "Bottles",
+   "art": "bottle"
+  },
+  {
+   "id": "home",
+   "name": "Home",
+   "art": "cushion"
+  },
+  {
+   "id": "electronics",
+   "name": "Electronics",
+   "art": "headphones"
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion",
+   "art": "tee"
+  },
+  {
+   "id": "daily",
+   "name": "Daily needs",
+   "art": "soap"
+  }
+ ],
+ "subcategories": [
+  {
+   "id": "cookware",
+   "category": "kitchen",
+   "name": "Cookware"
+  },
+  {
+   "id": "appliances",
+   "category": "kitchen",
+   "name": "Appliances"
+  },
+  {
+   "id": "storage",
+   "category": "kitchen",
+   "name": "Storage"
+  },
+  {
+   "id": "steel-bottles",
+   "category": "bottles",
+   "name": "Steel bottles"
+  },
+  {
+   "id": "kids-bottles",
+   "category": "bottles",
+   "name": "Kids bottles"
+  },
+  {
+   "id": "lighting",
+   "category": "home",
+   "name": "Lighting"
+  },
+  {
+   "id": "furnishing",
+   "category": "home",
+   "name": "Furnishing"
+  },
+  {
+   "id": "bath",
+   "category": "home",
+   "name": "Bath"
+  },
+  {
+   "id": "audio",
+   "category": "electronics",
+   "name": "Audio"
+  },
+  {
+   "id": "mobile-accessories",
+   "category": "electronics",
+   "name": "Mobile accessories"
+  },
+  {
+   "id": "t-shirts",
+   "category": "fashion",
+   "name": "T-shirts"
+  },
+  {
+   "id": "ethnic-wear",
+   "category": "fashion",
+   "name": "Ethnic wear"
+  },
+  {
+   "id": "bags",
+   "category": "fashion",
+   "name": "Bags"
+  },
+  {
+   "id": "personal-care",
+   "category": "daily",
+   "name": "Personal care"
+  },
+  {
+   "id": "laundry",
+   "category": "daily",
+   "name": "Laundry"
+  }
+ ],
+ "products": [
+  {
+   "id": "steel-bottle",
+   "name": "Steel water bottle, 1 litre",
+   "category": "bottles",
+   "subcategory": "steel-bottles",
+   "price": 499,
+   "mrp": 699,
+   "stock": 84,
+   "art": "bottle",
+   "color": "#7A3FC0",
+   "details": [
+    "Stainless steel inside and out",
+    "Leak-proof screw cap",
+    "Fits most car cup holders"
+   ],
+   "sku": "SM-0001",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "iron-tawa",
+   "name": "Iron tawa, 26 cm",
+   "category": "kitchen",
+   "subcategory": "cookware",
+   "price": 649,
+   "mrp": 899,
+   "stock": 42,
+   "art": "pan",
+   "color": "#4A3F58",
+   "details": [
+    "Heavy base for even heat",
+    "Works on gas and induction",
+    "Season with oil before first use"
+   ],
+   "sku": "SM-0002",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "bedside-lamp",
+   "name": "Bedside lamp",
+   "category": "home",
+   "subcategory": "lighting",
+   "price": 899,
+   "mrp": 1299,
+   "stock": 18,
+   "art": "lamp",
+   "color": "#FFB81C",
+   "details": [
+    "Fabric shade, metal base",
+    "Standard B22 bulb, not included",
+    "Switch on the cord"
+   ],
+   "sku": "SM-0003",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "wireless-headphones",
+   "name": "Wireless headphones",
+   "category": "electronics",
+   "subcategory": "audio",
+   "price": 1499,
+   "mrp": 1999,
+   "stock": 6,
+   "art": "headphones",
+   "color": "#3B1466",
+   "details": [
+    "Bluetooth, with a wired option",
+    "Cushioned, foldable ear cups",
+    "USB-C charging cable in the box"
+   ],
+   "sku": "SM-0004",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "cotton-tee",
+   "name": "Cotton tee",
+   "category": "fashion",
+   "subcategory": "t-shirts",
+   "price": 349,
+   "mrp": 499,
+   "stock": 120,
+   "art": "tee",
+   "color": "#E8622C",
+   "details": [
+    "Pure cotton, regular fit",
+    "Machine wash cold",
+    "Ribbed round neck"
+   ],
+   "sku": "SM-0005",
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "featured": false,
+   "returnable": true
+  },
+  {
+   "id": "storage-jars",
+   "name": "Kitchen storage jars, set of 3",
+   "category": "kitchen",
+   "subcategory": "storage",
+   "price": 399,
+   "mrp": 549,
+   "stock": 57,
+   "art": "jars",
+   "color": "#0B7A6B",
+   "details": [
+    "Airtight lids",
+    "Clear sides to see what is left",
+    "Stack to save shelf space"
+   ],
+   "sku": "SM-0006",
+   "sizes": [],
+   "featured": false,
+   "returnable": true
+  },
+  {
+   "id": "cushion-cover",
+   "name": "Cushion covers, set of 2",
+   "category": "home",
+   "subcategory": "furnishing",
+   "price": 299,
+   "mrp": 449,
+   "stock": 33,
+   "art": "cushion",
+   "color": "#D6417B",
+   "details": [
+    "Fits 40 × 40 cm cushions",
+    "Hidden zip",
+    "Cushion filling not included"
+   ],
+   "sku": "SM-0007",
+   "sizes": [],
+   "featured": false,
+   "returnable": true
+  },
+  {
+   "id": "bluetooth-speaker",
+   "name": "Portable speaker",
+   "category": "electronics",
+   "subcategory": "audio",
+   "price": 1199,
+   "mrp": 1599,
+   "stock": 24,
+   "art": "speaker",
+   "color": "#1F6FB2",
+   "details": [
+    "Bluetooth and USB-C",
+    "Splash resistant",
+    "Carry loop on the side"
+   ],
+   "sku": "SM-0008",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "cotton-kurta",
+   "name": "Cotton kurta",
+   "category": "fashion",
+   "subcategory": "ethnic-wear",
+   "price": 799,
+   "mrp": 1199,
+   "stock": 48,
+   "art": "kurta",
+   "color": "#7A3FC0",
+   "details": [
+    "Breathable cotton",
+    "Straight fit with side slits",
+    "Wash dark colours separately"
+   ],
+   "sku": "SM-0009",
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "kids-bottle",
+   "name": "Kids sipper, 500 ml",
+   "category": "bottles",
+   "subcategory": "kids-bottles",
+   "price": 249,
+   "mrp": 349,
+   "stock": 0,
+   "art": "sipper",
+   "color": "#1F9FB5",
+   "details": [
+    "Flip-up straw",
+    "BPA-free plastic",
+    "Easy-grip shape"
+   ],
+   "sku": "SM-0010",
+   "sizes": [],
+   "featured": false,
+   "returnable": true
+  },
+  {
+   "id": "electric-kettle",
+   "name": "Electric kettle, 1.5 litre",
+   "category": "kitchen",
+   "subcategory": "appliances",
+   "price": 1099,
+   "mrp": 1499,
+   "stock": 9,
+   "art": "kettle",
+   "color": "#C22033",
+   "details": [
+    "Switches off when water boils",
+    "Steel body",
+    "Cord wraps under the base"
+   ],
+   "sku": "SM-0011",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "bath-soap",
+   "name": "Bath soap, pack of 4",
+   "category": "daily",
+   "subcategory": "personal-care",
+   "price": 149,
+   "mrp": 180,
+   "stock": 200,
+   "art": "soap",
+   "color": "#0B7A4B",
+   "details": [
+    "Four 100 g bars",
+    "Mild everyday fragrance",
+    "For all skin types"
+   ],
+   "sku": "SM-0012",
+   "sizes": [],
+   "featured": false,
+   "returnable": false
+  },
+  {
+   "id": "laundry-liquid",
+   "name": "Laundry liquid, 2 litre",
+   "category": "daily",
+   "subcategory": "laundry",
+   "price": 329,
+   "mrp": 399,
+   "stock": 76,
+   "art": "detergent",
+   "color": "#1F6FB2",
+   "details": [
+    "For top and front loading machines",
+    "Measuring cap included",
+    "Works in cold water"
+   ],
+   "sku": "SM-0013",
+   "sizes": [],
+   "featured": false,
+   "returnable": false
+  },
+  {
+   "id": "daily-backpack",
+   "name": "Everyday backpack",
+   "category": "fashion",
+   "subcategory": "bags",
+   "price": 999,
+   "mrp": 1499,
+   "stock": 21,
+   "art": "backpack",
+   "color": "#3B1466",
+   "details": [
+    "Padded laptop sleeve",
+    "Two bottle pockets",
+    "Water-resistant fabric"
+   ],
+   "sku": "SM-0014",
+   "sizes": [],
+   "featured": true,
+   "returnable": true
+  },
+  {
+   "id": "phone-case",
+   "name": "Shockproof phone case",
+   "category": "electronics",
+   "subcategory": "mobile-accessories",
+   "price": 249,
+   "mrp": 399,
+   "stock": 65,
+   "art": "phone",
+   "color": "#E8622C",
+   "details": [
+    "Raised edge around the camera",
+    "Soft inner lining",
+    "Cut-outs for buttons and charger"
+   ],
+   "sku": "SM-0015",
+   "sizes": [],
+   "featured": false,
+   "returnable": true
+  },
+  {
+   "id": "cotton-towels",
+   "name": "Cotton towels, set of 2",
+   "category": "home",
+   "subcategory": "bath",
+   "price": 449,
+   "mrp": 599,
+   "stock": 38,
+   "art": "towels",
+   "color": "#1F9FB5",
+   "details": [
+    "Pure cotton, 70 × 140 cm",
+    "Soft and absorbent",
+    "Hanging loop on each"
+   ],
+   "sku": "SM-0016",
+   "sizes": [],
+   "featured": false,
+   "returnable": true
+  }
+ ]
+}

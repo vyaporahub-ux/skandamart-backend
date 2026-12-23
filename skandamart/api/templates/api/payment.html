@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pay for your order | SkandaMart</title>
+  <link rel="stylesheet" href="{% static 'panel/panel.css' %}">
+</head>
+<body class="bg-white">
+  <main class="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center" {% if options %}data-pay data-done="{% url 'payment-page-done' request.resolver_match.kwargs.token %}" data-paid="{{ paid }}" data-cancelled="{{ cancelled }}"{% elif done %}data-return="{{ paid }}"{% endif %}>
+    {% include "panel/logo.html" with class="h-10 w-auto" tone="light" %}
+    {% if problem %}
+      <h1 class="mt-8 text-2xl">We can’t take this payment</h1>
+      <p class="mt-2 text-grey">{{ problem }}</p>
+    {% elif done %}
+      <h1 class="mt-8 text-2xl">This order is paid</h1>
+      <p class="mt-2 text-grey">Thank you. You can go back to the app.</p>
+    {% else %}
+      <h1 class="mt-8 text-2xl">Order {{ order.number }}</h1>
+      <p class="mt-1 text-4xl font-extrabold text-plum">₹{{ order.total }}</p>
+      <p role="status" class="mt-3 min-h-6 text-grey" id="message">Opening secure payment…</p>
+      <button type="button" class="btn-main mt-4 h-14 w-full text-lg" id="pay">Pay now</button>
+    {% endif %}
+    {% if cancelled %}<a class="mt-3 flex min-h-12 items-center font-bold text-plum underline" id="back" href="{% if done %}{{ paid }}{% else %}{{ cancelled }}{% endif %}">Go back to the app</a>{% endif %}
+  </main>
+  {% csrf_token %}
+  {% if options %}{{ options|json_script:"options" }}<script src="https://checkout.razorpay.com/v1/checkout.js"></script>{% endif %}
+  <script src="{% static 'api/payment.js' %}"></script>
+</body>
+</html>

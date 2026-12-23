@@ -1,0 +1,18 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}Settings{% endblock %}{% block heading %}Settings{% endblock %}
+{% block content %}<div class="max-w-3xl space-y-6">
+  <form method="post" novalidate class="space-y-6">{% csrf_token %}
+    <section class="card"><h2 class="mb-4 text-xl">Payment</h2>
+      {% if razorpay %}{% if razorpay_test %}{% field form.online_enabled hint="Cards, UPI and net banking through Razorpay. Your keys are test keys, so no real money moves." %}{% else %}{% field form.online_enabled hint="Cards, UPI and net banking through Razorpay." %}{% endif %}{% else %}{% field form.online_enabled hint="Add your Razorpay keys to the .env file first. Until then this has no effect." %}{% endif %}
+      {% field form.cod_enabled %}
+      <p class="mt-2 text-sm text-grey">With both off, customers can fill a cart but can’t place an order.</p></section>
+    <section class="card"><h2 class="mb-1 text-xl">Your business</h2><p class="mb-4 text-grey">Printed on invoices and parcel stickers.</p><div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">{% field form.legal_name %}{% field form.gstin %}{% field form.business_address wide=True %}{% field form.business_city %}{% field form.business_state %}{% field form.business_pincode %}{% field form.business_phone %}{% field form.business_email wide=True %}</div></section>
+    <section class="card"><h2 class="mb-4 text-xl">Delivery and stock</h2><div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">{% field form.delivery_charge %}{% field form.free_delivery_above %}{% field form.low_stock_at %}{% field form.return_days %}</div></section>
+    <section class="card"><h2 class="mb-4 text-xl">Shop notice</h2>{% field form.notice %}</section>
+    <button class="btn-main h-14 px-8 text-lg" data-busy="Saving…">Save settings</button>
+  </form>
+  <section class="card"><h2 class="mb-4 text-xl">Connected services</h2><ul class="-my-2 divide-y divide-line">{% for name, use, on, fallback in services %}<li class="flex items-center justify-between gap-4 py-3"><span><b class="block">{{ name }}</b><span class="text-grey">{% if on %}{{ use }}{% else %}{{ use }}. {{ fallback }}.{% endif %}</span></span>{% if on %}<span class="pill bg-success-soft text-success">Connected</span>{% else %}<span class="pill bg-mist text-grey">Not set up</span>{% endif %}</li>{% endfor %}</ul><p class="mt-4 text-sm text-grey">Keys are kept in the server’s .env file, never here.</p></section>
+  <section class="card"><h2 class="mb-4 text-xl">Policies and business details</h2><p>The contacts, grievance officer and return rules on the policy pages are in <code class="rounded bg-mist px-1.5 py-0.5">src/data/business.js</code> of the website.</p></section>
+  {% if has_sample %}<section class="card"><h2 class="mb-4 text-xl">Sample orders</h2><p>Remove the made-up orders and customers before you launch. Your products and real orders stay.</p><button type="button" data-dialog="clear" class="btn-line mt-4">Remove sample orders</button></section>
+  <dialog id="clear" class="dialog" aria-label="Remove all sample orders?">{% include "panel/parts/dialog_head.html" with name="Remove all sample orders?" %}<p>This can’t be undone. Real orders stay.</p><form method="post" action="{% url 'panel:clear-sample' %}" class="mt-5 flex gap-3">{% csrf_token %}<button class="btn-plum">Remove them</button><button type="button" data-close class="min-h-12 px-3 font-bold underline">Keep them</button></form></dialog>{% endif %}
+</div>{% endblock %}

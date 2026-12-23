@@ -1,0 +1,1 @@
+<div role="group" aria-label="Period" class="flex overflow-hidden rounded-xl border-2 border-line bg-white">{% for n in ranges %}<a href="?days={{ n }}" {% if n == days %}aria-current="true"{% endif %} class="flex min-h-11 items-center px-4 font-bold hover:bg-lilac aria-[current=true]:bg-plum aria-[current=true]:text-white">{{ n }} days</a>{% endfor %}</div>

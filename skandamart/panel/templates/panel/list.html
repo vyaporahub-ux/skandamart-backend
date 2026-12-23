@@ -1,0 +1,3 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block actions %}{% if labels_url %}<a class="btn-line" href="{{ labels_url }}">{% icon "printer" %}Parcel stickers</a>{% endif %}{% if download %}<a class="btn-line" href="{{ download }}">{% icon "download" %}Download list</a>{% endif %}{% if add_url %}<a class="btn-main" href="{{ add_url }}">{% icon "plus" %}{{ add_name }}</a>{% endif %}{% endblock %}
+{% block content %}{% include "panel/parts/filters.html" %}{% include "panel/parts/table.html" %}{% endblock %}

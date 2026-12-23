@@ -1,0 +1,34 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.sqlite3
+*.sqlite3-*
+
+# Media & collected static files
+skandamart/media/
+skandamart/staticfiles/
+
+# OS & Node
+.DS_Store
+node_modules/
+
+# Local scratch & tooling
+_to_delete/
+.github/modernize/
+

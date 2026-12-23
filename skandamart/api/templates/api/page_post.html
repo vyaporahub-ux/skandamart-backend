@@ -1,0 +1,5 @@
+{% extends "api/page_base.html" %}{% block main %}<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a></nav>
+<article><h1 class="text-3xl">{{ post.title }}</h1><p>{% if post.author %}{{ post.author }}, {% endif %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j M Y" }}</time></p>
+{% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.image_alt }}" width="800">{% endif %}{% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+<div class="rich">{{ post.body|safe }}</div></article>
+{% if more %}<h2>More to read</h2><ul>{% for p in more %}<li><a href="/blog/{{ p.slug }}">{{ p.title }}</a></li>{% endfor %}</ul>{% endif %}{% endblock %}

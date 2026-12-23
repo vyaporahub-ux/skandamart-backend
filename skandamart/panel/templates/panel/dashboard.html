@@ -1,0 +1,20 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Hello, {{ request.user.name|truncatewords:1|cut:" …" }}{% endblock %}
+{% block actions %}{% include "panel/parts/range.html" %}{% endblock %}
+{% block content %}<div class="space-y-6">
+  {% if has_sample %}<p class="rounded-2xl bg-lilac px-5 py-4"><b>These are sample orders,</b> so you can see how everything works.{% if request.user.is_superuser %} Remove them in <a href="{% url 'panel:settings' %}" class="font-bold text-plum underline">settings</a> before you launch.{% endif %}</p>{% endif %}
+  {% include "panel/parts/figures.html" %}
+  <div class="grid items-start gap-6 *:min-w-0 xl:grid-cols-[1fr_22rem]">
+    <section class="card"><h2 class="mb-4 text-xl">Sales</h2>{% include "panel/parts/chart.html" %}</section>
+    <section class="card"><h2 class="mb-4 text-xl">To do</h2>
+      {% if tasks %}<ul class="-my-2 divide-y divide-line">{% for n, one, rest, page, query in tasks %}<li><a href="{% url 'panel:'|add:page %}?{{ query }}" class="group flex min-h-14 items-center justify-between gap-3 py-2"><span class="font-semibold group-hover:underline"><b class="text-plum">{% count n one %}</b> {{ rest }}</span><span class="text-plum">{% icon "next" %}</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="text-grey">You’re all caught up.</p>{% endif %}</section>
+  </div>
+  <div class="grid items-start gap-6 *:min-w-0 lg:grid-cols-2">
+    <section class="card"><h2 class="mb-4 text-xl">Best sellers</h2>{% include "panel/parts/bars.html" with rows=best_sellers|slice:":5" %}</section>
+    <section class="card"><div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Latest orders</h2><a href="{% url 'panel:orders' %}" class="flex min-h-11 items-center font-bold text-plum underline">See all</a></div>
+      {% if recent %}<ul class="-my-2 divide-y divide-line">{% for o in recent %}<li><a href="{% url 'panel:order' o.number %}" class="group flex items-center justify-between gap-3 py-3"><span class="min-w-0"><b class="text-plum group-hover:underline">{{ o.number }}</b><span class="block truncate text-grey">{{ o.name }}, {{ o.created_at|day }}</span></span><span class="flex shrink-0 items-center gap-3"><b class="tabular-nums">{{ o.total|rupees }}</b>{{ o|order_tag }}</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="text-grey">New orders will show up here.</p>{% endif %}</section>
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,15 @@
+{% load panel %}<dialog id="editor-link" class="dialog" aria-label="Link">{% include "panel/parts/dialog_head.html" with name="Link" %}
+  <form novalidate class="space-y-4">
+    <label class="block"><span class="mb-1.5 block font-bold">Words to show</span><input name="words" class="field" autocomplete="off"></label>
+    <label class="block"><span class="mb-1.5 block font-bold">Web address</span><input name="address" class="field" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https:// or /product/cotton-kurta"></label>
+    <p data-error role="alert" class="font-semibold text-alert empty:hidden"></p>
+    <div class="flex flex-wrap items-center gap-3"><button class="btn-main">Save link</button><button type="button" data-remove class="min-h-12 px-3 font-bold text-alert underline">Remove link</button></div>
+  </form></dialog>
+<dialog id="editor-picture" class="dialog" aria-label="Add a picture">{% include "panel/parts/dialog_head.html" with name="Add a picture" %}
+  <form novalidate class="space-y-4">
+    <div data-preview class="flex justify-center rounded-xl bg-mist p-3 empty:hidden"></div>
+    <label class="btn-line w-full cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">{% icon "upload" "size-4" %}Choose picture<input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+    <label class="block"><span class="mb-1.5 block font-bold">What it shows</span><input name="alt" maxlength="160" class="field" autocomplete="off" placeholder="Blue cotton kurta on a wooden hanger"><span class="mt-1 block text-sm text-grey">For people who can’t see it, and for search engines.</span></label>
+    <p data-error role="alert" class="font-semibold text-alert empty:hidden"></p>
+    <button data-insert class="btn-main w-full">Add picture</button>
+  </form></dialog>

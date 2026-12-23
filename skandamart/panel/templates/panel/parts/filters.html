@@ -1,0 +1,11 @@
+{% load panel %}<form method="get" data-filters role="search" class="mb-4 flex flex-wrap items-center gap-3">
+  {% if filters.search %}<div class="relative grow max-sm:basis-full sm:max-w-sm"><span class="absolute top-4 left-4 text-grey">{% icon "search" "size-4" %}</span><input type="search" name="q" aria-label="{{ filters.search }}" placeholder="{{ filters.search }}" value="{{ filters.q }}" class="field pl-11"></div>{% endif %}
+  {% for name, label, chosen, options in filters.selects %}
+  <select name="{{ name }}" aria-label="{{ label }}" class="field w-auto max-w-full min-w-0 max-sm:basis-[calc(50%-0.375rem)] max-sm:px-3">
+    <option value="">{{ label }}: all</option>
+    {% for value, text in options %}<option value="{{ value }}"{% if value == chosen %} selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+  {% endfor %}
+  <noscript><button class="btn-line">Show</button></noscript>
+  <p role="status" class="ml-auto text-grey">{{ filters.result }}</p>
+</form>

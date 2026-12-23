@@ -1,0 +1,14 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}{% firstof customer.name "Customer" %}{% endblock %}{% block heading %}{% firstof customer.name "No name yet" %}{% endblock %}
+{% block back %}<a href="{% url 'panel:customers' %}" class="mb-1 inline-flex min-h-11 items-center gap-2 font-bold text-plum hover:underline">{% icon "back" "size-4" %}Customers</a>{% endblock %}
+{% block actions %}<a class="btn-line" href="{% url 'panel:chats' %}?customer={{ customer.pk }}">{% icon "chat" "size-4" %}Send a message</a>{% endblock %}
+{% block content %}<div class="grid items-start gap-6 *:min-w-0 lg:grid-cols-[1fr_21rem]">
+  <div class="space-y-6">
+    <section class="card"><div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Orders</h2>{% if orders %}<a href="{% url 'panel:orders' %}?q={{ customer.phone }}" class="flex min-h-11 items-center font-bold text-plum underline">See all</a>{% endif %}</div>
+      {% if orders %}<ul class="-my-2 divide-y divide-line">{% for o in orders %}<li><a href="{% url 'panel:order' o.number %}" class="group flex items-center justify-between gap-3 py-3"><span><b class="text-plum group-hover:underline">{{ o.number }}</b><span class="block text-grey">{{ o.created_at|day }}</span></span><span class="flex items-center gap-3"><b class="tabular-nums">{{ o.total|rupees }}</b>{{ o|order_tag }}</span></a></li>{% endfor %}</ul>{% else %}<p class="text-grey">No orders yet.</p>{% endif %}</section>
+    <section class="card"><h2 class="mb-4 text-xl">Saved addresses</h2>
+      {% if addresses %}<ul class="space-y-5">{% for a in addresses %}<li><b>{{ a.get_label_display }}{% if a.is_default %}, default{% endif %}</b><address class="not-italic">{{ a.name }}, {{ a.phone|phone }}<br>{{ a.line1 }}{% if a.landmark %}, near {{ a.landmark }}{% endif %}<br>{{ a.city }}, {{ a.state }} {{ a.pincode }}</address>{% if a.latitude is not None %}<a class="inline-flex min-h-11 items-center gap-2 font-bold text-plum underline" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ a.latitude|stringformat:'s' }}%2C{{ a.longitude|stringformat:'s' }}">{% icon "pin" "size-4" %}Open in Google Maps</a>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="text-grey">None saved.</p>{% endif %}</section>
+  </div>
+  <section class="card"><h2 class="mb-4 text-xl">Account</h2><p class="mb-4"><a href="tel:+91{{ customer.phone }}" class="font-bold text-plum underline">{{ customer.phone|phone }}</a>{% if customer.contact_email %}<a href="mailto:{{ customer.contact_email }}" class="block break-all text-plum underline">{{ customer.contact_email }}</a>{% endif %}<span class="block text-grey">Joined {{ customer.date_joined|day }}</span></p>
+    <form method="post" novalidate>{% csrf_token %}{% field form.name %}{% field form.is_active %}<button class="btn-main mt-3 w-full">Save</button></form></section>
+</div>{% endblock %}

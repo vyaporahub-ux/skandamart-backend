@@ -1,0 +1,26 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block actions %}<a class="btn-main" href="{{ add_url }}">{% icon "plus" %}Add {{ what }}</a>{% endblock %}
+{% block content %}
+{% if intro %}<p class="mb-4 max-w-3xl text-grey">{{ intro }}</p>{% endif %}
+{% if filters %}{% include "panel/parts/filters.html" %}{% endif %}
+{% include "panel/parts/table.html" %}
+{% if form %}
+<dialog data-open data-leave="{{ here }}" aria-labelledby="dialog-name" class="dialog">
+  <div class="mb-4 flex items-center justify-between gap-4"><h2 id="dialog-name" class="text-2xl">{% if record %}Edit {{ record }}{% else %}Add {{ what }}{% endif %}</h2><a href="{{ here }}" data-close aria-label="Close" class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist">{% icon "close" "size-6" %}</a></div>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <div class="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+      {% for f in form %}{% if f.name == "photo" %}
+        <div class="sm:col-span-2">{% include "panel/parts/photo.html" with f=f item=record remove=form.remove_photo %}</div>
+      {% elif f.name == "photo_url" %}{% field f wide=True %}{% elif f.name != "remove_photo" %}{% if f.name in wide %}{% field f wide=True %}{% else %}{% field f %}{% endif %}{% endif %}{% endfor %}
+    </div>
+    <div class="mt-4">{% include "panel/parts/form_error.html" %}{% if delete_error %}<p role="alert" class="font-semibold text-alert">{{ delete_error }}</p>{% endif %}</div>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <button class="btn-main" data-busy="Saving…">Save</button>
+      {% if record %}<details class="ml-auto max-w-full open:basis-full"><summary class="flex min-h-12 list-none items-center justify-end px-2 font-bold text-alert underline">Delete</summary>
+        <div class="mt-2 rounded-xl bg-alert-soft p-4"><p class="font-bold">Delete {{ record }}? This can’t be undone.</p><button name="delete" value="1" class="mt-3 min-h-11 rounded-xl bg-alert px-4 font-bold text-white">Delete</button></div>
+      </details>{% endif %}
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

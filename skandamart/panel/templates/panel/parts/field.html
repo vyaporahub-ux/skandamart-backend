@@ -1,0 +1,16 @@
+{% load panel %}<div class="{% if wide or is_switch %}sm:col-span-2{% endif %}">
+{% if is_switch %}
+  <label class="flex min-h-12 cursor-pointer items-center justify-between gap-6 py-2">
+    <span><span class="block font-bold">{{ label }}</span><span id="{{ field.id_for_label }}_help" class="block text-sm text-grey empty:hidden">{{ hint }}</span></span>
+    {{ input }}
+    <span aria-hidden="true" class="relative h-7 w-12 shrink-0 rounded-full bg-grey transition-colors peer-checked:bg-success peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
+  </label>
+{% else %}
+  <div class="relative">
+    <label for="{{ field.id_for_label }}" class="mb-1.5 block font-bold">{{ label }}</label>
+    {{ input }}
+    {% if is_password %}<button type="button" data-show-password aria-pressed="false" aria-label="Show password" class="absolute top-0 right-0 min-h-6 text-sm font-bold text-plum underline">Show</button>{% endif %}
+  </div>
+  <p id="{{ field.id_for_label }}_help" class="mt-1 text-sm {% if error %}font-semibold text-alert{% else %}text-grey{% endif %}">{{ error|default:hint }}</p>
+{% endif %}
+</div>

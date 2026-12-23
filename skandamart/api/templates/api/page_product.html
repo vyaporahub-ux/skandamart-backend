@@ -1,0 +1,6 @@
+{% extends "api/page_base.html" %}{% load humanize %}{% block main %}<nav aria-label="Breadcrumb">{% for name, path in trail %}<a href="{{ path }}">{{ name }}</a> / {% endfor %}</nav>
+<article><h1 class="text-3xl">{{ product.name }}</h1>
+{% for image in product.images.all %}<img src="{{ image.file.url }}" alt="{{ product.name }}{% if not forloop.first %}, photo {{ forloop.counter }}{% endif %}" width="400"{% if not forloop.first %} loading="lazy"{% endif %}>{% endfor %}
+<p><b>₹{{ product.price|intcomma }}</b>{% if product.mrp > product.price %} <s>₹{{ product.mrp|intcomma }}</s>{% endif %} {% if product.stock > 0 %}In stock{% else %}Sold out for now{% endif %}</p>
+{% if product.details %}<h2>Details</h2><ul>{% for d in product.details %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+{% if product.description %}<h2>About this product</h2><div class="rich">{{ product.description|safe }}</div>{% endif %}</article>{% endblock %}

@@ -1,0 +1,28 @@
+{% load panel %}{% if not table.rows %}<div class="rounded-2xl border border-line bg-white px-6 py-14 text-center text-lg text-grey">{{ table.empty }}</div>{% else %}
+<div class="overflow-hidden rounded-2xl border border-line bg-white">
+  <div class="hidden overflow-x-auto lg:block">
+    <table aria-label="{{ table.label }}" class="w-full text-left">
+      <thead class="bg-mist text-sm text-grey"><tr>{% for c in table.columns %}<th scope="col" class="px-5 py-3 font-bold whitespace-nowrap {% if c.right %}text-right{% endif %}">{% if c.hide_name %}<span class="sr-only">{{ c.name }}</span>{% else %}{{ c.name }}{% endif %}</th>{% endfor %}</tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for row in table.rows %}<tr {% if row.link %}data-href="{{ row.link }}" class="cursor-pointer hover:bg-mist"{% endif %}>
+          {% for c, value in row.cells %}<td class="px-5 py-3 {% if c.right %}text-right whitespace-nowrap tabular-nums{% endif %}">{% if forloop.first %}{% if row.link %}<a href="{{ row.link }}" class="font-bold text-plum hover:underline">{{ value }}</a>{% else %}<span class="font-bold">{{ value }}</span>{% endif %}{% else %}{{ value }}{% endif %}</td>{% endfor %}
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <ul aria-label="{{ table.label }}" class="divide-y divide-line lg:hidden">
+    {% for row in table.rows %}<li class="px-4 py-4">
+      {% for c, value in row.cells %}{% if forloop.first %}<div class="text-lg">{% if row.link %}<a href="{{ row.link }}" class="font-bold text-plum hover:underline">{{ value }}</a>{% else %}<span class="font-bold">{{ value }}</span>{% endif %}</div>
+      <dl class="mt-2 space-y-1.5">{% else %}<div class="flex items-center justify-between gap-4"><dt class="text-grey">{% if not c.hide_name %}{{ c.name }}{% endif %}</dt><dd class="min-w-0 text-right font-semibold">{{ value }}</dd></div>{% endif %}{% endfor %}</dl>
+    </li>{% endfor %}
+  </ul>
+  {% if table.page.paginator.num_pages > 1 %}
+  <nav aria-label="Pages" class="flex items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
+    <p class="text-grey">{{ table.page.start_index }}–{{ table.page.end_index }} of {{ table.page.paginator.count }}</p>
+    <div class="flex gap-2">
+      {% if table.page.has_previous %}<a class="btn-line min-h-11 px-4" href="{% page_link table.page.previous_page_number %}">Previous</a>{% endif %}
+      {% if table.page.has_next %}<a class="btn-line min-h-11 px-4" href="{% page_link table.page.next_page_number %}">Next</a>{% endif %}
+    </div>
+  </nav>
+  {% endif %}
+</div>{% endif %}

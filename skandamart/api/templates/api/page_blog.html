@@ -1,0 +1,3 @@
+{% extends "api/page_base.html" %}{% block main %}<h1 class="text-3xl">Blog</h1>
+{% for p in page %}<article><h2><a href="/blog/{{ p.slug }}">{{ p.title }}</a></h2><p><time datetime="{{ p.published_at|date:'c' }}">{{ p.published_at|date:"j M Y" }}</time></p><p>{{ p.summary }}</p></article>{% endfor %}
+<nav aria-label="Pages">{% if page.has_previous %}<a href="/blog{% if page.previous_page_number > 1 %}?page={{ page.previous_page_number }}{% endif %}">Newer articles</a>{% endif %} {% if page.has_next %}<a href="/blog?page={{ page.next_page_number }}">Older articles</a>{% endif %}</nav>{% endblock %}

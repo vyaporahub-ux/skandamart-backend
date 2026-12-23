@@ -1,0 +1,18 @@
+{% load panel %}<div data-editor-box class="group/editor">
+  <div class="mb-3 flex items-baseline justify-between gap-4"><h2 id="{{ f.id_for_label }}_label" class="text-xl">{{ heading }}</h2><span data-editor-count class="text-sm text-grey"></span></div>
+  <div class="rounded-xl border-2 {% if f.errors %}border-alert{% else %}border-line{% endif %} bg-white focus-within:border-plum">
+    <div role="group" aria-label="Formatting" class="sticky top-17 z-10 hidden flex-wrap gap-0.5 rounded-t-xl border-b border-line bg-white p-1.5 group-data-ready/editor:flex lg:top-0">
+      <button type="button" data-do="text" class="tool px-2.5">Text</button><button type="button" data-do="h2" class="tool px-2.5" aria-label="Heading">Heading</button><button type="button" data-do="h3" class="tool px-2.5" aria-label="Small heading">Small heading</button>
+      <span aria-hidden="true" class="mx-1 my-2 w-px bg-line"></span>
+      <button type="button" data-do="bold" class="tool" title="Bold" aria-label="Bold">{% icon "bold" "size-4.5" %}</button><button type="button" data-do="italic" class="tool" title="Italic" aria-label="Italic">{% icon "italic" "size-4.5" %}</button><button type="button" data-do="link" class="tool" title="Link" aria-label="Link">{% icon "link" "size-4.5" %}</button>
+      <span aria-hidden="true" class="mx-1 my-2 w-px bg-line"></span>
+      <button type="button" data-do="bullets" class="tool" title="List" aria-label="List">{% icon "bullets" "size-4.5" %}</button><button type="button" data-do="numbers" class="tool" title="Numbered list" aria-label="Numbered list">{% icon "numbers" "size-4.5" %}</button><button type="button" data-do="quote" class="tool" title="Quote" aria-label="Quote">{% icon "quote" "size-4.5" %}</button><button type="button" data-do="picture" class="tool" title="Picture" aria-label="Picture">{% icon "picture" "size-4.5" %}</button><button type="button" data-do="line" class="tool" title="Dividing line" aria-label="Dividing line">{% icon "line" "size-4.5" %}</button>
+      <span aria-hidden="true" class="mx-1 my-2 w-px bg-line"></span>
+      <button type="button" data-do="undo" class="tool" title="Undo" aria-label="Undo">{% icon "undo" "size-4.5" %}</button><button type="button" data-do="redo" class="tool" title="Redo" aria-label="Redo">{% icon "redo" "size-4.5" %}</button>
+    </div>
+    <div data-editor-text></div>
+    <textarea id="{{ f.id_for_label }}" name="{{ f.html_name }}" rows="10" data-editor data-upload="{% url 'panel:editor-picture' %}" placeholder="{{ placeholder }}" aria-labelledby="{{ f.id_for_label }}_label" class="block w-full rounded-xl p-4">{{ f.value|default:"" }}</textarea>
+  </div>
+  <p class="mt-1 text-sm {% if f.errors %}font-semibold text-alert{% else %}text-grey{% endif %}">{% if f.errors %}{{ f.errors.0 }}{% else %}{{ hint }}{% endif %}</p>
+  <p data-editor-status role="status" class="sr-only"></p>
+</div>

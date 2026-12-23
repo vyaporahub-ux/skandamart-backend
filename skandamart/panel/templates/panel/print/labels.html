@@ -1,0 +1,28 @@
+{% extends "panel/print/base.html" %}{% load panel %}
+{% block title %}Parcel stickers | SkandaMart admin{% endblock %}
+{% block body %}
+<nav class="bar" aria-label="Print">
+  <a href="{{ back }}">Back</a>
+  <a class="pick" href="?{{ query }}"{% if not a4 %} aria-current="true"{% endif %}>Sticker printer, 100 × 150 mm</a>
+  <a class="pick" href="?{{ query }}&amp;paper=a4"{% if a4 %} aria-current="true"{% endif %}>A4 sheet, 4 stickers</a>
+  <button type="button" data-print>Print {% count orders|length "sticker" %}</button>
+</nav>
+{% if not shop.legal_name or not shop.business_pincode %}<p class="warn">The return address is missing. <a href="{% url 'panel:settings' %}">Add your business details in Settings</a> before you print.</p>{% endif %}
+{% if is_local %}<p class="warn">These stickers are for testing. Their order QR code only opens on this computer until SITE_URL in the .env file is your live address.</p>{% endif %}
+{% for page in pages %}<div class="{% if a4 %}sheet{% else %}roll{% endif %}">{% for o in page %}
+  <article class="sticker" aria-label="Sticker for {{ o.number }}">
+    <div class="top">{% include "panel/logo.html" with class="" tone="light" %}
+      {% if o.collect %}<p class="pay"><small>Cash on delivery, collect</small>{{ o.collect|rupees }}</p>{% else %}<p class="pay">PREPAID<small>Do not collect cash</small></p>{% endif %}</div>
+    <div class="to"><div>
+      <b>Deliver to</b><h2>{{ o.name }}</h2>
+      <p class="where">{{ o.line1 }}{% if o.landmark %}, near {{ o.landmark }}{% endif %}<br>{{ o.city }}, {{ o.state }}</p>
+      <p class="pin">{{ o.pincode }}</p><p><b>{{ o.phone|phone }}</b></p></div>
+      {% if o.map_qr %}<div class="qr">{{ o.map_qr }}Scan for the location on a map</div>{% endif %}</div>
+    <div class="code">{{ o.barcode }}{{ o.number }}</div>
+    {% if o.tracking %}<p><b>{{ o.courier }}</b>, tracking number <b>{{ o.tracking }}</b></p>{% endif %}
+    <div class="goods"><b>{% count o.pieces "piece" %}, ordered {{ o.created_at|day }}</b><ul>{% for i in o.items.all %}<li><span>{{ i.name }}{% if i.size %}, size {{ i.size }}{% endif %}</span><b>× {{ i.qty }}</b></li>{% endfor %}</ul></div>
+    <div class="last"><div><b>If not delivered, return to</b><br>{{ shop.legal_name }}<br>{{ shop.business_address }}{% if shop.business_address %}, {% endif %}{{ shop.business_city }}{% if shop.business_city %}, {% endif %}{{ shop.business_state }} {{ shop.business_pincode }}{% if shop.business_phone %}<br>Phone {{ shop.business_phone }}{% endif %}{% if shop.gstin %}<br>GSTIN {{ shop.gstin }}{% endif %}</div>
+      <div class="qr">{{ o.qr }}For shop staff</div></div>
+    {% if o.is_sample %}<p class="sample">SAMPLE</p>{% endif %}
+  </article>{% endfor %}</div>{% endfor %}
+{% endblock %}

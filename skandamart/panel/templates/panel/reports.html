@@ -1,0 +1,12 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}Reports{% endblock %}{% block heading %}Reports{% endblock %}
+{% block actions %}{% include "panel/parts/range.html" %}{% endblock %}
+{% block content %}<div class="space-y-6">
+  <p class="text-grey">{{ start|day }} to {{ today|day }}. Sales leave out cancelled, unpaid and refunded orders.</p>
+  {% include "panel/parts/figures.html" %}
+  <section class="card"><div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Sales</h2><a class="icon-link" aria-label="Download sales by day" href="{% url 'panel:report-file' 'sales-by-day' %}?days={{ days }}">{% icon "download" %}</a></div>{% include "panel/parts/chart.html" %}</section>
+  <div class="grid items-start gap-6 *:min-w-0 lg:grid-cols-2">
+    <section class="card"><div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Best sellers</h2><a class="icon-link" aria-label="Download best sellers" href="{% url 'panel:report-file' 'best-sellers' %}?days={{ days }}">{% icon "download" %}</a></div>{% include "panel/parts/bars.html" with rows=best_sellers %}</section>
+    <section class="card"><div class="mb-4 flex items-center justify-between gap-4"><h2 class="text-xl">Sales by category</h2><a class="icon-link" aria-label="Download sales by category" href="{% url 'panel:report-file' 'sales-by-category' %}?days={{ days }}">{% icon "download" %}</a></div>{% include "panel/parts/bars.html" with rows=by_category %}</section>
+  </div>
+</div>{% endblock %}

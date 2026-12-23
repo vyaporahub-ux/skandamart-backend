@@ -1,0 +1,24 @@
+<title>{{ title }}</title>
+    <meta name="description" content="{{ description }}" />
+    <meta name="robots" content="{% if hidden %}noindex{% else %}index, follow, max-image-preview:large{% endif %}" />
+    {% if not hidden %}<link rel="canonical" href="{{ url }}" />{% endif %}
+    <meta property="og:site_name" content="SkandaMart" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:type" content="{{ kind }}" />
+    <meta property="og:title" content="{{ title }}" />
+    <meta property="og:description" content="{{ description }}" />
+    <meta property="og:url" content="{{ url }}" />
+    <meta property="og:image" content="{{ image }}" />
+    <meta property="og:image:alt" content="{{ image_alt }}" />
+    <meta name="twitter:card" content="{% if kind == 'product' and has_image %}summary{% else %}summary_large_image{% endif %}" />
+    <meta name="twitter:title" content="{{ title }}" />
+    <meta name="twitter:description" content="{{ description }}" />
+    <meta name="twitter:image" content="{{ image }}" />
+    {% if product %}<meta data-server property="product:price:amount" content="{{ product.price }}" />
+    <meta data-server property="product:price:currency" content="INR" />
+    <meta data-server property="product:availability" content="{% if product.stock > 0 %}in stock{% else %}out of stock{% endif %}" />{% endif %}
+    {% if post %}<meta data-server property="article:published_time" content="{{ post.published_at|date:'c' }}" />
+    <meta data-server property="article:modified_time" content="{{ post.updated_at|date:'c' }}" />{% endif %}
+    {% if data %}<script data-server type="application/ld+json">{{ data }}</script>{% endif %}
+    <script>document.documentElement.classList.add('js')</script>
+    <style>.js .server-page { display: none }</style>
