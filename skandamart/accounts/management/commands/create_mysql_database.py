@@ -23,8 +23,8 @@ class Command(BaseCommand):
             cursor.execute('SELECT VERSION()')
             version = cursor.fetchone()[0]
             numbers = tuple(int(n) for n in version.split('-')[0].split('.')[:2])
-            if numbers < ((10, 11) if 'mariadb' in version.lower() else (8, 4)):
-                raise CommandError(f'This is MySQL {version}. Django 6.1 needs MySQL 8.4 or newer.')
+            if numbers < ((10, 11) if 'mariadb' in version.lower() else (8, 0)):
+                raise CommandError(f'This is MySQL {version}. Django 5.2 needs MySQL 8.0 or newer.')
             name = db['NAME'].replace('`', '``')
             cursor.execute(f'CREATE DATABASE IF NOT EXISTS `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         self.stdout.write(self.style.SUCCESS(f'The database {db["NAME"]} is ready on MySQL {version}. Next, run: python manage.py migrate'))

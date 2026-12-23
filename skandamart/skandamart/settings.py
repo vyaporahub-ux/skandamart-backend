@@ -107,6 +107,8 @@ if engine == 'mysql':
     # MySQL can't hold the "one default address" rule. Address.save() keeps it instead.
     SILENCED_SYSTEM_CHECKS = ['models.W036']
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 REDIS_URL = env('REDIS_URL', default='')
 if REDIS_URL:
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': REDIS_URL}}
@@ -196,21 +198,15 @@ STORAGES = {
 
 EMAIL_HOST_NAME = env('EMAIL_HOST', default='')
 if EMAIL_HOST_NAME:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'notifications.mail.SystemTrustEmailBackend',
-            'OPTIONS': {
-                'host': EMAIL_HOST_NAME,
-                'port': env.int('EMAIL_PORT', 587),
-                'username': env('EMAIL_USER', default=''),
-                'password': env('EMAIL_PASSWORD', default=''),
-                'use_tls': True,
-                'timeout': 10,
-            },
-        },
-    }
+    EMAIL_BACKEND = 'notifications.mail.SystemTrustEmailBackend'
+    EMAIL_HOST = EMAIL_HOST_NAME
+    EMAIL_PORT = env.int('EMAIL_PORT', 587)
+    EMAIL_HOST_USER = env('EMAIL_USER', default='')
+    EMAIL_HOST_PASSWORD = env('EMAIL_PASSWORD', default='')
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 10
 else:
-    MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = env('EMAIL_FROM', default='SkandaMart <admin@localhost>')
 if '@' not in parseaddr(DEFAULT_FROM_EMAIL)[1] or ' ' in parseaddr(DEFAULT_FROM_EMAIL)[1]:
     raise ImproperlyConfigured('Write EMAIL_FROM in .env with angle brackets, like this: SkandaMart <info@example.in>')
