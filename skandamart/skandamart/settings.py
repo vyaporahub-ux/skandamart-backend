@@ -145,6 +145,10 @@ RATE_LIMITS = env.bool('RATE_LIMITS', not DEBUG)
 # the website arrives through Vercel's addresses, and mobile networks share theirs too.
 CODES_FROM_ONE_ADDRESS = env.int('CODES_FROM_ONE_ADDRESS', 200)
 
+# Fills in the town when a customer shares their location. The free OpenStreetMap service suits a small shop.
+# For a busy one, set the address of a paid service that works like Nominatim. Leave it empty to turn this off.
+PLACES_URL = env('PLACES_URL', default='https://nominatim.openstreetmap.org/reverse')
+
 # --- Language and time ------------------------------------------------------
 
 LANGUAGE_CODE = 'en-in'

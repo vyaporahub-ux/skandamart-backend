@@ -21,10 +21,11 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.codes import check_code, clean_phone, client_ip, create_code, forget_code, wait_seconds
+from accounts.codes import check_code, check_limit, clean_phone, client_ip, count_event, create_code, forget_code, wait_seconds
 from accounts.authentication import read_token
 from accounts.leave import check_can_leave, delete_account
 from accounts.models import Address, AuthToken, User
+from accounts.places import town_at
 from accounts.states import STATES
 from blog.models import Post
 from blog.services import find_post, more_posts, post_data
@@ -305,6 +306,18 @@ class Catalog(APIView):
     @extend_schema(responses=dict, tags=['Catalogue'])
     def get(self, request):
         return Response(catalog())
+
+
+class PlaceHere(APIView):
+    """The PIN code, city and state around a position, to fill in the address form. The position isn't saved."""
+
+    @extend_schema(request=s.SpotInput, responses=dict, tags=['Account'])
+    def post(self, request):
+        data = s.SpotInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        check_limit(f'places:{request.user.pk}', 20, 'You’ve used this many times. Please type your address.')
+        count_event(f'places:{request.user.pk}')
+        return Response(town_at(**data.validated_data))
 
 
 class States(APIView):

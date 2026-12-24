@@ -123,6 +123,11 @@ class ProblemInput(serializers.Serializer):
     system = serializers.CharField(max_length=40, required=False, allow_blank=True)
 
 
+class SpotInput(serializers.Serializer):
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
+
+
 class SeenInput(serializers.Serializer):
     client = serializers.ChoiceField(['web', 'app'], default='web')
 

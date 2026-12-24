@@ -20,6 +20,7 @@ urlpatterns = [
     path('me/notifications/', views.MyNotices.as_view()),
     path('me/views/', views.MyViews.as_view()),
     path('me/device/', views.MyDevice.as_view()),
+    path('places/here/', views.PlaceHere.as_view()),
     path('states/', views.States.as_view()),
     path('catalog/', views.Catalog.as_view()),
     path('categories/', views.Categories.as_view()),

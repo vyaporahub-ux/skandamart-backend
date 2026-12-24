@@ -220,6 +220,12 @@ Customers delete their account in the app or at `/delete-account` on the website
 - Without orders, everything is deleted.
 - With orders, the name, number, email, addresses, chat, notifications, viewed products and logins are deleted. Orders and invoices stay, because tax law requires it. Ask your accountant how long to keep them.
 
+## Filling in an address from a location
+
+When a customer taps **Use my current location** on the website, `accounts/places.py` looks up the PIN code, city and state in OpenStreetMap. It sends the position rounded to about 100 metres, without a name or number.
+
+The free service allows one lookup a second for the whole shop and can be withdrawn at any time. If it doesn't answer, customers type their address as usual. A busy shop should put a paid service that works like Nominatim in `PLACES_URL`. An empty `PLACES_URL=` turns it off.
+
 ## App problems
 
 When a screen of the mobile app fails, it is listed in the admin panel under **App problems**, for the owner only. The same problem is counted, not repeated. Numbers and email addresses are removed, and `clean_logins` deletes it after 90 days.
