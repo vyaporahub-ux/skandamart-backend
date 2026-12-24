@@ -54,8 +54,18 @@ def _digest(purpose, target, code):
     return salted_hmac(f'one-time-code.{purpose}', f'{target}.{code}', algorithm='sha256').hexdigest()
 
 
+def is_review_phone(phone):
+    """The one number that reviewers of Google Play and Razorpay log in with. See REVIEW_PHONE in the settings."""
+    return bool(settings.REVIEW_PHONE) and phone == settings.REVIEW_PHONE
+
+
 def create_code(purpose, target, ip):
     now = timezone.now()
+    if is_review_phone(target) and purpose in ('login', 'delete'):
+        # Several reviewers may use this number at once, so it has no waiting time of its own.
+        check_limit(f'code-ip:{ip}', settings.CODES_FROM_ONE_ADDRESS)
+        count_event(f'code-ip:{ip}')
+        return _save_code(purpose, target, settings.REVIEW_CODE, now)
     last = OneTimeCode.objects.filter(purpose=purpose, target=target).first()
     if settings.RATE_LIMITS and last and last.sent_at + WAIT > now:
         seconds = int((last.sent_at + WAIT - now).total_seconds()) + 1
@@ -65,7 +75,10 @@ def create_code(purpose, target, ip):
     check_limit(f'code-ip:{ip}', settings.CODES_FROM_ONE_ADDRESS, busy)
     count_event(f'code:{purpose}:{target}')
     count_event(f'code-ip:{ip}')
-    code = f'{secrets.randbelow(1_000_000):06d}'
+    return _save_code(purpose, target, f'{secrets.randbelow(1_000_000):06d}', now)
+
+
+def _save_code(purpose, target, code, now):
     OneTimeCode.objects.update_or_create(
         purpose=purpose, target=target,
         defaults={'digest': _digest(purpose, target, code), 'attempts': 0, 'sent_at': now, 'expires_at': now + LIFE},

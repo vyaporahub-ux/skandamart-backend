@@ -237,6 +237,12 @@ The free service allows one lookup a second for the whole shop and can be withdr
 - The start location stays in the browser. The server never gets it.
 - The map pictures come from OpenStreetMap, which is free for a small team but can be withdrawn. `MAP_TILES_URL` switches to a paid service. The map itself is Leaflet, kept in `panel/static/panel/leaflet`.
 
+## Test login for reviewers
+
+Google Play and Razorpay can't receive our WhatsApp codes. With `REVIEW_PHONE` and `REVIEW_CODE` in `.env`, that one number logs in with that fixed code. It gets no messages. Its orders are marked **Sample order**, take no stock, and stay out of **Deliveries**. **Settings** in the admin panel removes them. Paid ones must be refunded first.
+
+Anyone who knows the number and code can use that account, so remove both lines and restart after the review. That stops new logins. To end the open ones as well, block the customer in the admin panel.
+
 ## App problems
 
 When a screen of the mobile app fails, it is listed in the admin panel under **App problems**, for the owner only. The same problem is counted, not repeated. Numbers and email addresses are removed, and `clean_logins` deletes it after 90 days.

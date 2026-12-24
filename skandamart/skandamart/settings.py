@@ -5,6 +5,7 @@ Everything secret or different between computers comes from the .env file.
 See .env.example for what each value means.
 """
 from email.utils import parseaddr
+import re
 from pathlib import Path
 
 import environ
@@ -151,6 +152,14 @@ PLACES_URL = env('PLACES_URL', default='https://nominatim.openstreetmap.org/reve
 
 # The pictures of the maps in the admin panel. The free OpenStreetMap service suits a small team.
 MAP_TILES_URL = env('MAP_TILES_URL', default='https://tile.openstreetmap.org/{z}/{x}/{y}.png')
+
+# --- Test login for reviewers ---------------------------------------------
+# Google Play and Razorpay test the shop, but can't get our WhatsApp codes. This one number logs in with a fixed code.
+# It gets no messages, and its orders are marked as samples. Leave both empty when nobody is reviewing the shop.
+REVIEW_PHONE = env('REVIEW_PHONE', default='').strip()
+REVIEW_CODE = env('REVIEW_CODE', default='').strip()
+if (REVIEW_PHONE or REVIEW_CODE) and not (re.fullmatch(r'[6-9][0-9]{9}', REVIEW_PHONE) and re.fullmatch(r'[0-9]{6}', REVIEW_CODE)):
+    raise ImproperlyConfigured('For the test login, set REVIEW_PHONE to 10 digits and REVIEW_CODE to 6 digits, or leave both empty.')
 
 # --- Language and time ------------------------------------------------------
 

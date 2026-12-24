@@ -29,7 +29,7 @@ def deliveries(request):
             messages.error(request, error.message)
         return redirect('panel:deliveries')
     services.release_unpaid_orders()
-    rows = add_areas(list(Order.objects.filter(status__in=WAITING).prefetch_related('items').order_by('created_at')))
+    rows = add_areas(list(Order.objects.filter(status__in=WAITING, is_sample=False).prefetch_related('items').order_by('created_at')))
     for o in rows:
         o.ago = _ago(o.created_at)
         o.collect = o.total if o.payment_method == Order.Method.COD and o.payment_status == Order.PaymentStatus.PENDING else 0

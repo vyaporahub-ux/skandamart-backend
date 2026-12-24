@@ -36,6 +36,7 @@ class Command(BaseCommand):
             (not executor.migration_plan(executor.loader.graph.leaf_nodes()), 'The database is up to date', 'Run: python manage.py migrate'),
         ]
         good = [
+            (not settings.REVIEW_PHONE, 'The test login for reviewers is off', 'The test login for reviewers is on. After Google Play and Razorpay have approved the shop, remove REVIEW_PHONE and REVIEW_CODE from .env.'),
             (settings.TRUST_PROXY, 'TRUST_PROXY is on', 'If nginx or Cloudflare stands in front of Django, set TRUST_PROXY=True. Otherwise all visitors share one login limit, and pages may redirect forever once DEBUG is off.'),
             (bool(settings.R2_BUCKET), 'Pictures are kept in Cloudflare R2', 'Fill in the R2 values, or back up the media folder.'),
             (bool(settings.FIREBASE_CREDENTIALS), 'App notifications are sent', 'Set FIREBASE_CREDENTIALS, then run: python manage.py check_firebase'),

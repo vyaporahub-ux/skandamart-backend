@@ -21,7 +21,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.codes import check_code, check_limit, clean_phone, client_ip, count_event, create_code, forget_code, wait_seconds
+from accounts.codes import check_code, check_limit, clean_phone, client_ip, count_event, create_code, forget_code, is_review_phone, wait_seconds
 from accounts.authentication import read_token
 from accounts.leave import check_can_leave, delete_account
 from accounts.models import Address, AuthToken, User
@@ -59,6 +59,18 @@ def _give_cookie(response, token):
     return response
 
 
+def _send_code(purpose, phone, request):
+    code = create_code(purpose, phone, client_ip(request))
+    try:
+        if not is_review_phone(phone):  # its owner, if there is one, must not get our messages
+            send_login_code(phone, code)
+    except WhatsAppError as error:
+        forget_code(purpose, phone)
+        log.error('Code not sent (%s): %s', purpose, error)
+        raise OrderError('We couldn’t send the WhatsApp message. Please try again.', 502) from error
+    return Response({'ok': True, 'retryIn': wait_seconds(), 'testMode': not settings.WHATSAPP_LIVE})
+
+
 class SendCode(APIView):
     """Sends a 6-digit login code on WhatsApp."""
 
@@ -70,14 +82,7 @@ class SendCode(APIView):
         phone = clean_phone(request.data.get('phone'))
         if not phone:
             raise OrderError('Enter a valid 10-digit Indian mobile number.', 400)
-        code = create_code('login', phone, client_ip(request))
-        try:
-            send_login_code(phone, code)
-        except WhatsAppError as error:
-            forget_code('login', phone)
-            log.error('Login code not sent: %s', error)
-            raise OrderError('We couldn’t send the WhatsApp message. Please try again.', 502) from error
-        return Response({'ok': True, 'retryIn': wait_seconds(), 'testMode': not settings.WHATSAPP_LIVE})
+        return _send_code('login', phone, request)
 
 
 class VerifyCode(APIView):
@@ -99,10 +104,10 @@ class VerifyCode(APIView):
         if not user:
             try:
                 with transaction.atomic():
-                    user = User.objects.create_customer(phone)
+                    user = User.objects.create_customer(phone, 'Test customer' if is_review_phone(phone) else '')
             except IntegrityError:
                 user = User.objects.get(phone=phone)
-        if not user.is_active:
+        if not user.is_active or (user.is_staff and is_review_phone(phone)):
             raise OrderError('This account is blocked. Please contact us.', 403)
         token = AuthToken.issue(user)
         body = {'user': s.MeSerializer(user).data, 'isNew': not user.name}
@@ -140,15 +145,7 @@ class DeleteCode(APIView):
     @extend_schema(request=None, responses=dict, tags=['Account'])
     def post(self, request):
         check_can_leave(request.user)
-        phone = request.user.phone
-        code = create_code('delete', phone, client_ip(request))
-        try:
-            send_login_code(phone, code)
-        except WhatsAppError as error:
-            forget_code('delete', phone)
-            log.error('Code for deleting an account not sent: %s', error)
-            raise OrderError('We couldn’t send the WhatsApp message. Please try again.', 502) from error
-        return Response({'ok': True, 'retryIn': wait_seconds(), 'testMode': not settings.WHATSAPP_LIVE})
+        return _send_code('delete', request.user.phone, request)
 
 
 class DeleteAccount(APIView):

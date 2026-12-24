@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from accounts.codes import is_review_phone
 from catalog.models import OldProductSlug, Product, ShopSettings
 from catalog.services import forget_catalog
 from notifications.email import email_order
@@ -154,7 +155,7 @@ def place_order(user, address, lines, method, coupon_code='', expected_total=Non
         if quote.total != expected_total:
             raise OrderError('The total has changed. Please check it and order again.', quote=quote.as_dict())
         order = Order.objects.create(
-            user=user, client_ref=client_ref or None, payment_method=method,
+            user=user, client_ref=client_ref or None, payment_method=method, is_sample=is_review_phone(user.phone),
             status=Status.AWAITING_PAYMENT if online else Status.NEW,
             **{f: getattr(address, f) for f in ('name', 'phone', 'line1', 'landmark', 'city', 'state', 'pincode', 'latitude', 'longitude')},
             subtotal=quote.subtotal, discount=quote.discount, coupon=quote.coupon,

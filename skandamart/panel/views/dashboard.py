@@ -53,7 +53,14 @@ def report_file(request, name):
 @owner_only
 @require_POST
 def clear_sample(request):
-    Order.objects.filter(is_sample=True).delete()
+    # A reviewer's order can hold a real payment. It stays until the money is back.
+    held = [Order.PaymentStatus.PAID, Order.PaymentStatus.REFUND_DUE, Order.PaymentStatus.REFUNDING]
+    kept = Order.objects.filter(is_sample=True, payments__status='captured', payment_status__in=held).distinct()
+    numbers = list(kept.values_list('number', flat=True))
+    Order.objects.filter(is_sample=True).exclude(number__in=numbers).delete()
     User.objects.filter(is_sample=True, orders=None).delete()
-    messages.success(request, 'Sample orders removed')
+    if numbers:
+        messages.error(request, f'These sample orders were really paid. Refund them first: {", ".join(numbers)}')
+    else:
+        messages.success(request, 'Sample orders removed')
     return redirect('panel:settings')
