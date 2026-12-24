@@ -46,6 +46,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     name = models.CharField(max_length=80, blank=True)
     # Where a shopper gets order emails. It is not used to log in, so it is kept apart from the staff email.
     contact_email = models.EmailField(blank=True)
+    keep_views = models.BooleanField('Remember the products I look at', default=True)
+    notices_seen_at = models.DateTimeField(null=True, blank=True, editable=False)
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_sample = models.BooleanField(default=False, editable=False)

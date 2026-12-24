@@ -11,6 +11,7 @@ from django.utils import timezone
 from catalog.models import OldProductSlug, Product, ShopSettings
 from catalog.services import forget_catalog
 from notifications.email import email_order
+from notifications.push import push_order
 from notifications.services import notify_order as send_whatsapp
 
 from . import razorpay
@@ -27,9 +28,15 @@ FAULTY = ['It arrived damaged', 'It doesn’t work', 'I got the wrong item', 'So
 CHANGED_MIND = ['The size doesn’t fit', 'It isn’t what I expected', 'I changed my mind']
 
 
+# These also go out on WhatsApp and by email. The app gets every stage.
+MAIN_UPDATES = ('order_placed', 'order_shipped', 'order_delivered', 'order_cancelled')
+
+
 def notify_order(order, kind):
-    send_whatsapp(order, kind)
-    email_order(order, kind)
+    push_order(order, kind)
+    if kind in MAIN_UPDATES:
+        send_whatsapp(order, kind)
+        email_order(order, kind)
 
 
 class OrderError(Exception):
@@ -228,6 +235,8 @@ def _cancel_unpaid(pk, reason, by):
         order.save()
         _give_back(order)
         _record(order, reason, by)
+        if by == 'System':
+            notify_order(order, 'order_unpaid')
     return True
 
 
@@ -293,9 +302,7 @@ def change_status(order_id, status, by, courier='', tracking=''):
         order.payment_status = Paid.PAID
     order.save()
     _record(order, Status(status).label.lower(), by)
-    message = {Status.SHIPPED: 'order_shipped', Status.DELIVERED: 'order_delivered', Status.CANCELLED: 'order_cancelled'}.get(status)
-    if message:
-        notify_order(order, message)
+    notify_order(order, f'order_{status}')
     return order
 
 
@@ -317,6 +324,7 @@ def change_return(order_id, status, by, reason='', restock=False):
         if restock and not order.is_sample:
             _move_stock(order, 1)
     _record(order, 'return approved' if status == R.REFUNDED else current.get_status_display().lower(), by)
+    notify_order(order, 'return_approved' if status == R.REFUNDED else f'return_{status}')
     return order
 
 
@@ -348,6 +356,7 @@ def refund(order_id, by):
         order.payment_status = Paid.REFUNDED if result.get('status') == 'processed' else Paid.REFUNDING
         order.save()
         _record(order, f'refund of ₹{amount:,} {"sent" if payment else "paid"}', by)
+        notify_order(order, 'refund_sent')
     return order
 
 

@@ -9,6 +9,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control, never_cache
@@ -27,7 +28,10 @@ from blog.models import Post
 from blog.services import find_post, more_posts, post_data
 from catalog.models import Category
 from catalog.services import catalog, category_data, find_product, product_data, subcategory_data, visible_products, visible_subcategories
+from catalog.views_log import recent_products, record_view
 from notifications.fast2sms import WhatsAppError, send_login_code
+from notifications.inbox import SHOWN, as_data, notices
+from notifications.models import Device
 from notifications.services import record_update
 from orders import razorpay, services
 from orders.models import Invoice, Order, OrderItem, WebhookEvent
@@ -88,7 +92,7 @@ class VerifyCode(APIView):
         if not user.is_active:
             raise OrderError('This account is blocked. Please contact us.', 403)
         token = AuthToken.issue(user)
-        body = {'user': {'phone': user.phone, 'name': user.name, 'email': user.contact_email}, 'isNew': not user.name}
+        body = {'user': s.MeSerializer(user).data, 'isNew': not user.name}
         if data.validated_data['client'] == 'app':
             return Response({**body, 'token': token})
         response = Response(body)
@@ -139,8 +143,9 @@ class MyEmail(APIView):
 
     @extend_schema(responses=dict, tags=['Account'])
     def delete(self, request):
-        User.objects.filter(pk=request.user.pk).update(contact_email='')
-        return Response({'phone': request.user.phone, 'name': request.user.name, 'email': ''})
+        request.user.contact_email = ''
+        request.user.save(update_fields=['contact_email'])
+        return Response(s.MeSerializer(request.user).data)
 
 
 class MyEmailCode(APIView):
@@ -153,6 +158,46 @@ class MyEmailCode(APIView):
         user.contact_email = email
         user.save(update_fields=['contact_email'])
         return Response(s.MeSerializer(user).data)
+
+
+class MyDevice(APIView):
+    """The app sends its Firebase token here, so this phone gets the shopper's order updates. Logging out ends them."""
+
+    @extend_schema(request=s.DeviceInput, responses=dict, tags=['Account'])
+    def put(self, request):
+        data = s.DeviceInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        token = data.validated_data['token']
+        # A phone that was logged in to another account now belongs to this one.
+        Device.objects.update_or_create(token=token, defaults={'login': request.auth})
+        Device.objects.filter(login=request.auth).exclude(token=token).delete()  # Firebase has given this phone a new token
+        return Response({'ok': True})
+
+
+class MyNotices(APIView):
+    """The notifications page: order updates and new products, newest first. POST marks them as seen."""
+
+    @extend_schema(responses=dict, tags=['Account'])
+    def get(self, request):
+        return Response({'results': [as_data(n, request.user.notices_seen_at) for n in notices(request.user)[:SHOWN]]})
+
+    @extend_schema(request=None, responses=dict, tags=['Account'])
+    def post(self, request):
+        User.objects.filter(pk=request.user.pk).update(notices_seen_at=timezone.now())
+        return Response({'unread': 0})
+
+
+class MyViews(APIView):
+    """The products this customer looked at last. DELETE forgets them all."""
+
+    @extend_schema(responses=dict, tags=['Account'])
+    def get(self, request):
+        return Response({'products': recent_products(request.user)})
+
+    @extend_schema(responses=dict, tags=['Account'])
+    def delete(self, request):
+        request.user.product_views.all().delete()
+        return Response({'products': []})
 
 
 @extend_schema(tags=['Account'])
@@ -261,6 +306,22 @@ class ProductDetail(APIView):
         if not found:
             raise Http404
         return Response({**product_data(found), 'description': found.description, 'seo': product_seo(found)})
+
+
+class ProductSeen(APIView):
+    """Counts that someone opened a product. It is saved with their name only when they are logged in and haven't turned that off."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=s.SeenInput, responses=dict, tags=['Catalogue'])
+    def post(self, request, slug):
+        data = s.SeenInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        found = find_product(slug)
+        if not found:
+            raise Http404
+        record_view(found, request.user if request.auth else None, data.validated_data['client'] == 'app')
+        return Response({'ok': True})
 
 
 # --- Blog -------------------------------------------------------------------

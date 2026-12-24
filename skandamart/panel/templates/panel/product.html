@@ -39,7 +39,7 @@
       <p class="mt-2 text-sm {% if form.photos.errors %}font-semibold text-alert{% else %}text-grey{% endif %}">{% if form.photos.errors %}{{ form.photos.errors.0 }}{% else %}JPG, PNG or WebP, up to 8 photos. Square photos on a plain background work best.{% endif %}</p>
       <div class="mt-4">{% field form.photo_urls %}</div>
     </section>
-    <section class="card">{% field form.is_active %}{% field form.is_featured %}{% field form.is_returnable %}</section>
+    <section class="card">{% field form.is_active %}{% field form.is_featured %}{% field form.is_returnable %}{% if form.announce %}{% field form.announce %}{% elif product.announced_at %}<p class="mt-2 text-sm text-grey">App customers were told about this product on {{ product.announced_at|date:"j M Y" }}.</p>{% endif %}</section>
     <section class="card">
       {% if form.errors %}<p role="alert" class="mb-3 font-semibold text-alert">Check the marked fields. If you chose photos, choose them again.</p>{% endif %}
       <button class="btn-main h-14 w-full text-lg" data-busy="Saving…">{% if product %}Save changes{% else %}Add product{% endif %}</button>

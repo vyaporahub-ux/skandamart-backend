@@ -28,6 +28,7 @@
         <div><p class="menu-title">Grow</p><ul class="space-y-0.5">
           <li><a class="menu-item" href="{% url 'panel:coupons' %}" {% current 'coupons' %}>{% icon "coupons" %}Coupons</a></li>
           <li><a class="menu-item" href="{% url 'panel:posts' %}" {% current 'posts' 'post' 'post-new' %}>{% icon "blog" %}Blog</a></li>
+          <li><a class="menu-item" href="{% url 'panel:interest' %}" {% current 'interest' %}>{% icon "eye" %}Product views</a></li>
           <li><a class="menu-item" href="{% url 'panel:reports' %}" {% current 'reports' %}>{% icon "reports" %}Reports</a></li>
         </ul></div>
         {% if request.user.is_superuser %}

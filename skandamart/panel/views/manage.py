@@ -70,6 +70,7 @@ def shop_settings(request):
         'razorpay_test': settings.RAZORPAY_KEY_ID.startswith('rzp_test_'),
         'services': [
             ('WhatsApp, by Fast2SMS', 'Login codes and order updates', whatsapp, 'Codes are printed in the terminal'),
+            ('Firebase', 'Notifications in the mobile app', bool(settings.FIREBASE_CREDENTIALS), 'Notifications are only written to the log'),
             ('Razorpay', 'Online payment and refunds', razorpay, 'Online payment is off'),
             ('Cloudflare R2', 'Product photos', bool(settings.R2_BUCKET), 'Photos are kept on this computer'),
             ('Email', 'Admin login codes', bool(settings.EMAIL_HOST_NAME), 'Codes are printed in the terminal'),

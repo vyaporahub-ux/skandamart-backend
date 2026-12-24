@@ -167,6 +167,49 @@ An online order holds its stock for 30 minutes. If it isn't paid by then, it is 
 
 Pictures can also be added as a link, for products, categories and subcategories. The server copies the picture, so it stays even if the other website removes it. `catalog/download.py` opens public addresses only.
 
+### Firebase: notifications in the mobile app
+
+1. In the [Firebase console](https://console.firebase.google.com), open the project **skanda-mart-bae6b**, the same one as the app's `google-services.json`.
+2. Open **Project settings > Service accounts > Generate new private key**. A JSON file downloads. It works like a password: never commit it, share it or put it in the app.
+3. Name it `firebase-key.json`, put it next to `manage.py`, and set this in `.env`:
+
+   ```bash
+   FIREBASE_CREDENTIALS=firebase-key.json
+   ```
+
+   Where you can't upload files, paste the text of the file as the value instead.
+4. Restart Django and check it:
+
+   ```bash
+   python manage.py check_firebase
+   python manage.py check_firebase --to 9876543210   # also sends a test to that customer's phones
+   ```
+
+Customers then get these by themselves, on every phone where they are logged in with notifications on:
+
+| When | Notification |
+| --- | --- |
+| Order placed, or paid online | Your order is placed |
+| Marked as packed | Your order is packed |
+| Marked as shipped | Your order is on its way, with the courier and tracking number |
+| Marked as delivered | Your order is delivered |
+| Cancelled | Your order is cancelled, with the refund if one is due |
+| Not paid in time | Your order wasn’t paid |
+| Return asked for, received, approved or declined | One for each |
+| Refund sent | Your refund is on its way |
+
+**New products** go to everyone with the app, logged in or not, unless they turned them off. The product page has a switch, **Tell app customers**, which is on for new products. A product is announced once, when it is on the shop and in stock. If you add several, the newest takes the place of the one before on the phone, so customers don't collect a pile.
+
+The words are in `notifications/push.py`. Each order's page in the admin panel shows what was sent. Failed ones are tried again by `send_whatsapp_messages`.
+
+## Notifications page and product views
+
+Every order update and new product is also kept on the customer's **Notifications** page, on the website and in the app, for 90 days. It works without Firebase and for customers who don't have the app.
+
+**Product views** in the admin panel shows which customers looked at which products, how often, when, and whether they bought them. Each customer's own page has the same list. Only people who are logged in show by name. Everyone else is only counted.
+
+This is personal data, so the shop tells customers about it: in the login window, in the privacy policy, and as **Recently viewed** on their home page. They can clear it or turn it off in their profile, and `clean_logins` deletes it after 90 days. If you change what is collected, change those texts too. The rules are in `catalog/views_log.py`.
+
 ## API
 
 Everything is under `/api/v1/`. The app sends `Authorization: Bearer <token>`. The website uses a cookie that scripts can't read. Errors look like `{"error": "text to show", "fields": {...}}`.
@@ -178,6 +221,10 @@ Everything is under `/api/v1/`. The app sends `Authorization: Bearer <token>`. T
 | `POST auth/logout/` | Log out this device |
 | `GET, PATCH me/` | Read the account, or save the name |
 | `POST me/email/`, `POST me/email/verify/`, `DELETE me/email/` | Send a code to an email address, save it, or remove it |
+| `GET, POST me/notifications/` | The notifications page, or mark everything as seen |
+| `GET, DELETE me/views/` | Products looked at last, or forget them. `PATCH me/` with `keepViews` turns this on or off |
+| `POST products/<id>/seen/` | Count that a product was opened |
+| `PUT me/device/` | Save this phone's Firebase `token`, so it gets order updates. Logging out removes it |
 | `GET states/` | The state names that addresses can use |
 | `GET, POST addresses/`, `PUT, PATCH, DELETE addresses/<id>/` | Addresses, with `latitude` and `longitude` |
 | `GET catalog/` | The whole catalogue in one cached answer |
@@ -226,7 +273,7 @@ Prices, stock and totals are always worked out here, never taken from the websit
 | `catalog/` | Categories, subcategories, products, photos, shop settings |
 | `blog/` | Articles |
 | `orders/` | Orders, payments, refunds, returns, coupons and invoices. `services.py` holds the rules |
-| `notifications/` | WhatsApp messages and emails |
+| `notifications/` | WhatsApp messages, app notifications and emails |
 | `support/` | Live chat. `services.py` holds the rules and `consumers.py` the sockets |
 | `api/` | The API, webhooks, the app's payment page, and the pages for search engines (`pages.py`, `seo.py`) |
 | `panel/` | The admin panel |

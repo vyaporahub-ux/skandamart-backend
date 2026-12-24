@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from accounts.models import Address, User
 from accounts.states import find_state
+from notifications.inbox import unread
 from orders.models import Order
 from orders.services import MAX_QTY, can_cancel, return_choices
 
@@ -22,10 +23,21 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['phone', 'name', 'email']
+        fields = ['phone', 'name', 'email', 'keepViews', 'unread']
         read_only_fields = ['phone']
 
     email = serializers.EmailField(source='contact_email', read_only=True)
+    keepViews = serializers.BooleanField(source='keep_views', required=False)  # whether products they look at are saved with their name
+    unread = serializers.SerializerMethodField()  # notifications they haven't seen
+
+    def get_unread(self, user) -> int:
+        return unread(user)
+
+    def update(self, user, values):
+        user = super().update(user, values)
+        if not user.keep_views:
+            user.product_views.all().delete()
+        return user
 
 
 class EmailInput(serializers.Serializer):
@@ -97,6 +109,14 @@ class OrderInput(QuoteInput):
     total = serializers.IntegerField(min_value=0)
     payment = serializers.ChoiceField(Order.Method.choices)
     clientRef = serializers.CharField(max_length=64, allow_blank=True, default='')
+
+
+class SeenInput(serializers.Serializer):
+    client = serializers.ChoiceField(['web', 'app'], default='web')
+
+
+class DeviceInput(serializers.Serializer):
+    token = serializers.RegexField(r'^[\w:.-]{20,500}\Z')
 
 
 class PaidInput(serializers.Serializer):

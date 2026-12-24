@@ -1,0 +1,12 @@
+{% extends "panel/shell.html" %}{% load panel %}
+{% block title %}Product views{% endblock %}{% block heading %}Product views{% endblock %}
+{% block content %}<div class="space-y-6">
+  <p class="text-grey">Who looks at your products on the website and in the app. Views are kept for 90 days{% if off %}, and {% count off "customer has" "customers have" %} turned this off{% endif %}.</p>
+  {% include "panel/parts/figures.html" %}
+  <section aria-label="Customers">
+    <h2 class="mb-4 text-xl">{% if chosen %}Who looked at {{ chosen.name }}{% else %}Customers{% endif %}</h2>
+    {% include "panel/parts/filters.html" %}{% include "panel/parts/table.html" %}
+  </section>
+  <section class="card"><h2 class="mb-4 text-xl">Most viewed products</h2>
+    {% if top %}<ul class="space-y-4">{% for r in top %}<li><div class="flex justify-between gap-4"><a href="?product={{ r.product }}" class="min-w-0 font-bold text-plum hover:underline">{{ r.product__name }}</a><span class="shrink-0 tabular-nums"><b>{% count r.views "view" %}</b><span class="text-grey">, {% count r.people "customer" %}</span></span></div><div aria-hidden="true" class="mt-1.5 h-2.5 rounded-r bg-violet" style="width:{{ r.width }}%"></div></li>{% endfor %}</ul>{% else %}<p class="text-grey">No views yet. They show up here as soon as someone opens a product.</p>{% endif %}</section>
+</div>{% endblock %}

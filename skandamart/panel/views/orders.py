@@ -13,6 +13,7 @@ from orders.codes import barcode_svg, qr_svg
 from orders.models import Order, ReturnRequest
 
 from ..access import staff_only
+from .interest import viewed_by
 from ..forms import CustomerForm, NoteForm, RestockForm, ReturnForm, ShipForm
 from ..tables import Column, link, make_filters, make_table
 from ..templatetags.panel import count, day, day_time, order_tag, phone, return_tag, rupees
@@ -73,7 +74,7 @@ def orders(request):
 
 @staff_only
 def order(request, number):
-    found = get_object_or_404(Order.objects.select_related('user', 'return_request', 'invoice').prefetch_related('items', 'events', 'messages'), number=number)
+    found = get_object_or_404(Order.objects.select_related('user', 'return_request', 'invoice').prefetch_related('items', 'events', 'messages', 'app_messages'), number=number)
     forms = {'ship': ShipForm(), 'return': ReturnForm(), 'restock': RestockForm(), 'note': NoteForm(initial={'note': found.note})}
     opened = ''
     if request.method == 'POST':
@@ -203,6 +204,6 @@ def customer(request, pk):
             AuthToken.objects.filter(user=found).delete()
         messages.success(request, 'Changes saved')
         return redirect('panel:customer', pk)
-    return render(request, 'panel/customer.html', {'customer': found, 'form': form, 'orders': found.orders.all()[:10], 'addresses': found.addresses.all()})
+    return render(request, 'panel/customer.html', {'customer': found, 'form': form, 'orders': found.orders.all()[:10], 'viewed': viewed_by(found), 'addresses': found.addresses.all()})
 
 

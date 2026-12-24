@@ -229,8 +229,14 @@ WHATSAPP = {
     },
 }
 WHATSAPP_LIVE = bool(FAST2SMS_API_KEY and WHATSAPP['PHONE_NUMBER_ID'])
-# Order updates are sent from a background thread, so shoppers never wait for Fast2SMS.
+# WhatsApp updates, emails and app notifications are sent from a background thread, so shoppers never wait for them.
 WHATSAPP_IN_BACKGROUND = env.bool('WHATSAPP_IN_BACKGROUND', True)
+
+# --- Notifications in the mobile app, through Firebase ----------------------
+
+# The service account key from Firebase: the path of the file, or the text inside it.
+# Without it, app notifications are only written to the log.
+FIREBASE_CREDENTIALS = env('FIREBASE_CREDENTIALS', default='').strip()
 
 # --- Razorpay ---------------------------------------------------------------
 

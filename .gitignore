@@ -32,3 +32,7 @@ node_modules/
 _to_delete/
 .github/modernize/
 
+
+# The Firebase service account key is a password
+firebase-key*.json
+*firebase-adminsdk*.json

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.cache import cache
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models, transaction
@@ -96,6 +97,7 @@ class Product(models.Model):
     is_featured = models.BooleanField('Feature on the home page', default=False)
     is_returnable = models.BooleanField('Can be returned', default=True)
     is_active = models.BooleanField('Show on the shop', default=True)
+    announced_at = models.DateTimeField(null=True, blank=True, editable=False)  # when app users were told about it
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -169,3 +171,23 @@ class ShopSettings(models.Model):
             found, _ = cls.objects.get_or_create(pk=1)
             cache.set('shop-settings', found, 60)
         return found
+
+
+class ProductView(models.Model):
+    """
+    How often a product was looked at on one day, by one customer or by everyone who isn't logged in.
+    Customers are told about this, can turn it off in their profile, and it is deleted after 90 days.
+    """
+
+    KEPT_DAYS = 90
+
+    product = models.ForeignKey(Product, models.CASCADE, related_name='views')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.CASCADE, null=True, related_name='product_views')
+    in_app = models.BooleanField(default=False)
+    day = models.DateField()
+    times = models.PositiveIntegerField(default=1)
+    last_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['product', 'user', 'in_app', 'day'], name='one_view_row_a_day')]
+        indexes = [models.Index(fields=['user', '-last_at']), models.Index(fields=['day'])]

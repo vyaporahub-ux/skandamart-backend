@@ -193,6 +193,7 @@ class ProductForm(SlugMixin, CleanMixin, forms.ModelForm):
     sizes = LinesField(',', max_length=200, help_text='Only for clothes and shoes. Separate with commas: S, M, L.')
     photo_urls = LinesField('\n', label='Or paste links to pictures', max_length=8000, help_text='One link on each line. We copy each picture to your shop.', widget=forms.Textarea(attrs={'rows': 2, 'inputmode': 'url', 'autocapitalize': 'none', 'spellcheck': 'false', 'placeholder': 'https://'}))
     photos = PhotosField(required=False, widget=ManyFilesInput(attrs={'accept': 'image/jpeg,image/png,image/webp', 'multiple': True}))
+    announce = forms.BooleanField(label='Tell app customers', required=False, help_text='Sends one notification to everyone who uses the app, when the product is on the shop and in stock.')
 
     class Meta:
         model = Product
@@ -202,6 +203,15 @@ class ProductForm(SlugMixin, CleanMixin, forms.ModelForm):
             'sku': 'Your own stock code.', 'origin': 'Required on Indian online shops.', 'hsn': 'The 4, 6 or 8 digits of the product’s tax category.', 'gst_rate': 'Usually 5 or 18. Your accountant can confirm it. Use 0 if there is no tax.',
             'seller': 'Leave empty if your own business sells it.', 'is_returnable': 'Turn off for soap and other hygiene items.',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        p = self.instance
+        if p.announced_at:
+            del self.fields['announce']
+        else:
+            # On for new products, and for ones that customers couldn't buy yet. Otherwise a small edit would announce an old product.
+            self.initial.setdefault('announce', not (p.pk and p.is_active and p.stock))
 
     def clean_sku(self):
         return self.cleaned_data['sku'].upper()

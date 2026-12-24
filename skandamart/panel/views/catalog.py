@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 
 from catalog.models import Category, Product, ShopSettings, SubCategory
 
+from notifications.push import announce_product
+
 from ..access import staff_only
 from ..forms import CategoryForm, ProductForm, StockForm, SubCategoryForm
 from ..tables import Column, link, make_filters, make_table
@@ -112,7 +114,8 @@ def product(request, pk=None):
                 # Orders may have come in while this page was open. Keep the current stock.
                 form.instance.stock = F('stock')
             saved = form.save()
-        messages.success(request, 'Changes saved' if found else f'{saved.name} added')
+            announced = form.cleaned_data.get('announce') and announce_product(saved)
+        messages.success(request, ('Changes saved' if found else f'{saved.name} added') + (', and app customers are told' if announced else ''))
         return redirect('panel:products')
     return render(request, 'panel/product.html', {'product': found, 'shop_link': shop_link, 'form': form, 'subs': SubCategory.objects.all(), 'chosen_sub': str(form['subcategory'].value() or '')}, status=400 if form.errors else 200)
 
