@@ -73,6 +73,9 @@ class Order(models.Model):
     pincode = models.CharField(max_length=6)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    # Set by the shop when the customer shared no location, or a wrong one. Only the admin panel uses it.
+    shop_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, editable=False)
+    shop_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, editable=False)
 
     subtotal = models.PositiveIntegerField()
     discount = models.PositiveIntegerField(default=0)
@@ -96,6 +99,13 @@ class Order(models.Model):
 
     def __str__(self):
         return self.number
+
+    @property
+    def spot(self):
+        """(latitude, longitude) of the door, or None. The shop's own place wins over the customer's."""
+        if self.shop_latitude is not None:
+            return self.shop_latitude, self.shop_longitude
+        return (self.latitude, self.longitude) if self.latitude is not None else None
 
     def save(self, *args, **kwargs):
         if self.pk or self.number:
@@ -194,3 +204,16 @@ class Invoice(models.Model):
 
     def __str__(self):
         return self.number
+
+
+class PinArea(models.Model):
+    """The middle of a PIN code area, for orders without an exact location. Empty when the map doesn't know it."""
+
+    pincode = models.CharField(max_length=6, primary_key=True)
+    latitude = models.FloatField(null=True)
+    longitude = models.FloatField(null=True)
+    checked_at = models.DateTimeField()
+
+    @property
+    def place(self):
+        return (self.latitude, self.longitude) if self.latitude is not None else None

@@ -54,6 +54,12 @@
 
 @layer components {
   .btn-alert { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-alert px-5 font-bold text-white; }
+  /* Stops of a delivery trip, in the list and on the map. A dashed ring means only the PIN code area is known. */
+  .stop-number { @apply flex h-8.5 min-w-8.5 shrink-0 items-center justify-center self-start rounded-full bg-plum px-1.5 text-base font-extrabold whitespace-nowrap text-white tabular-nums; }
+  .stop-number.rough { @apply border-2 border-dashed border-plum bg-white text-plum; }
+  .stop-number.on-map { @apply absolute left-1/2 -translate-x-1/2 ring-2 ring-white; }
+  .stop-number.start, .stop-number.new { @apply bg-marigold ring-4 ring-plum; }
+  .stop-popup a { @apply block py-1 font-sans text-base font-bold; }
   .card { @apply rounded-2xl border border-line bg-white p-5 sm:p-6; }
   .pill { @apply inline-block shrink-0 rounded-md px-2.5 py-1 text-sm leading-tight font-bold whitespace-nowrap; }
   .icon-link { @apply flex size-11 items-center justify-center rounded-lg text-plum hover:bg-mist; }

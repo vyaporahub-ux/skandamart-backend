@@ -32,5 +32,5 @@ if ('pay' in page.dataset) {
     new window.Razorpay({ ...options, handler: confirm, modal: { ondismiss: () => say('Payment not finished. You can try again.') } }).open()
   }
   document.getElementById('pay').addEventListener('click', open)
-  open()
+  if (!('failed' in page.dataset)) open()
 }

@@ -29,7 +29,7 @@ from accounts.places import town_at
 from accounts.states import STATES
 from blog.models import Post
 from blog.services import find_post, more_posts, post_data
-from catalog.models import Category
+from catalog.models import Category, ShopSettings
 from catalog.services import catalog, category_data, find_product, product_data, subcategory_data, visible_products, visible_subcategories
 from catalog.views_log import recent_products, record_view
 from notifications.fast2sms import WhatsAppError, send_login_code
@@ -460,7 +460,7 @@ def _payment_data(order):
     return {
         'key': settings.RAZORPAY_KEY_ID, 'order_id': payment.razorpay_order_id, 'amount': payment.amount, 'currency': 'INR',
         'name': 'SkandaMart', 'description': f'Order {order.number}',
-        'prefill': {'name': order.user.name or order.name, 'contact': f'+91{order.user.phone}'},
+        'prefill': {'name': order.user.name or order.name, 'contact': f'+91{order.user.phone}', **({'email': order.user.contact_email} if order.user.contact_email else {})},
         'theme': {'color': '#3B1466'},
     }
 
@@ -516,6 +516,17 @@ class PayOrder(APIView):
         order = get_object_or_404(Order, user=request.user, number=number)
         from .payment_page import payment_link
         return Response({'razorpay': _payment_data(order), 'page': payment_link(request, order)})
+
+
+class PaymentMethods(APIView):
+    """The ways to pay online that the shop's Razorpay account has turned on."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(responses=dict, tags=['Payments'])
+    def get(self, request):
+        return Response(razorpay.payment_methods() if ShopSettings.load().online_enabled else {'methods': [], 'wallets': [], 'banks': 0})
 
 
 class CancelOrder(APIView):

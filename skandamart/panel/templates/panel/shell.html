@@ -15,6 +15,7 @@
         <div><p class="menu-title">Sell</p><ul class="space-y-0.5">
           <li><a class="menu-item" href="{% url 'panel:dashboard' %}" {% current 'dashboard' %}>{% icon "home" %}Dashboard</a></li>
           <li><a class="menu-item" href="{% url 'panel:orders' %}" {% current 'orders' 'order' %}>{% icon "orders" %}Orders</a></li>
+          <li><a class="menu-item" href="{% url 'panel:deliveries' %}" {% current 'deliveries' %}>{% icon "pin" %}Deliveries</a></li>
           <li><a class="menu-item" href="{% url 'panel:returns' %}" {% current 'returns' %}>{% icon "returns" %}Returns</a></li>
           <li><a class="menu-item" href="{% url 'panel:customers' %}" {% current 'customers' 'customer' %}>{% icon "customers" %}Customers</a></li>
           <li><a class="menu-item" href="{% url 'panel:chats' %}" {% current 'chats' %}>{% icon "chat" %}Chats<span data-chat-waiting hidden class="ml-auto rounded-full bg-white px-2 text-sm font-bold text-plum"></span></a></li>

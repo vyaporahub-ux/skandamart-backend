@@ -1,0 +1,52 @@
+{% extends "panel/shell.html" %}{% load panel static %}
+{% block scripts %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/leaflet/leaflet.css' %}"><script src="{% static 'panel/leaflet/leaflet.js' %}" defer></script><script src="{% static 'panel/map.js' %}" defer></script>{% endblock %}
+{% block actions %}{% if orders %}<button type="button" data-print class="btn-line">{% icon "printer" "size-4" %}Print list</button>{% endif %}{% endblock %}
+{% block content %}
+{% if not orders %}<div class="rounded-2xl border border-line bg-white px-6 py-14 text-center text-lg text-grey">Nothing to deliver. New orders show up here by themselves.</div>{% else %}
+<div data-trip data-tiles="{{ tiles }}" data-area="{% url 'panel:pin-area' %}" class="grid items-start gap-6 *:min-w-0 xl:grid-cols-[1fr_26rem] print:block">
+  <div class="space-y-6 xl:sticky xl:top-6 print:hidden">
+    <section class="card">
+      <h2 class="text-xl">Where are you starting from?</h2>
+      <p data-start-text role="status" class="mt-1 text-grey">Share your location to put the stops in order.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" data-locate class="btn-main">{% icon "pin" "size-5" %}Use my current location</button>
+        <button type="button" data-pick aria-pressed="false" class="btn-line aria-pressed:bg-plum aria-pressed:text-white">Choose on the map</button>
+      </div>
+    </section>
+    <section class="overflow-hidden rounded-2xl border border-line bg-white"><div data-map class="isolate h-96 lg:h-[32rem]" aria-label="Map of the delivery stops" role="region"></div></section>
+  </div>
+  <section aria-labelledby="stops-title">
+    <div class="card mb-4 print:hidden">
+      <fieldset><legend class="mb-2 font-bold">Order of the stops</legend><div class="flex flex-wrap gap-x-6 gap-y-1">
+        <label class="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="by" value="near" checked class="size-5 accent-plum">Nearest to me first</label>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="by" value="route" class="size-5 accent-plum">Shortest trip</label></div></fieldset>
+      <fieldset class="mt-2"><legend class="mb-2 font-bold">Show</legend><div class="flex flex-wrap gap-x-6 gap-y-1">
+        {% for value, name in statuses %}<label class="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" name="status" value="{{ value }}" checked class="size-5 accent-plum">{{ name }}</label>{% endfor %}</div></fieldset>
+      <div data-routes class="mt-3 flex flex-wrap gap-3 empty:hidden" data-look="btn-plum"></div>
+    </div>
+    <h2 id="stops-title" class="mb-1 text-xl"><span data-count>{% count orders|length "stop" %}</span></h2>
+    <p data-sum class="mb-4 text-grey">{% if exact != orders|length %}{% count exact "order" %} with an exact location.{% endif %}</p>
+    <ol data-stops class="space-y-3">{% for o in orders %}
+      <li data-stop="{{ o.number }}" data-status="{{ o.status }}" data-pin="{{ o.pincode }}" data-collect="{{ o.collect }}" data-to="{{ o.line1 }}, {% if o.landmark %}{{ o.landmark }}, {% endif %}{{ o.city }}, {{ o.state }} {{ o.pincode }}, India"{% if o.spot %} data-lat="{{ o.spot.0|stringformat:'s' }}" data-lng="{{ o.spot.1|stringformat:'s' }}" data-exact{% elif o.area %} data-lat="{{ o.area.0|stringformat:'s' }}" data-lng="{{ o.area.1|stringformat:'s' }}"{% endif %} class="rounded-2xl border border-line bg-white p-4 print:break-inside-avoid">
+        <div class="flex gap-3">
+          <span data-place class="stop-number{% if not o.spot %} rough{% endif %}">{{ forloop.counter }}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2"><a href="{% url 'panel:order' o.number %}" class="text-lg font-extrabold hover:underline"><span data-name>{{ o.name }}</span></a>{{ o|order_tag }}</div>
+            <p class="text-sm text-grey">{{ o.number }}, ordered {{ o.ago }}, {% count o.pieces "item" %}</p>
+            <address class="mt-2 not-italic wrap-anywhere">{{ o.line1 }}{% if o.landmark %}, near {{ o.landmark }}{% endif %}<br>{{ o.city }} {{ o.pincode }}</address>
+            <p class="mt-1 font-bold">{% if o.collect %}Collect {{ o.collect|rupees }} in cash{% else %}<span class="text-success">Already paid</span>{% endif %}</p>
+            <p data-far class="mt-1 text-sm font-bold text-violet empty:hidden"></p>
+            {% if not o.spot %}<p class="mt-1 text-sm text-grey"><span data-rough>{% if o.area %}The map shows only the PIN code area.{% else %}Not on the map yet.{% endif %}</span> <a href="{% url 'panel:order' o.number %}#place" class="font-bold text-plum underline print:hidden">Set the exact place</a></p>{% endif %}
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-2 print:hidden">
+          <a data-go target="_blank" rel="noopener noreferrer" href="#" class="inline-flex min-h-11 items-center gap-2 font-bold text-plum underline">{% icon "pin" "size-4" %}Navigate</a>
+          <a href="tel:+91{{ o.phone }}" class="inline-flex min-h-11 items-center font-bold text-plum underline">Call<span class="max-sm:sr-only">&nbsp;{{ o.phone|phone }}</span></a>
+          {% if o.status == "shipped" %}<form method="post" data-once>{% csrf_token %}<input type="hidden" name="number" value="{{ o.number }}"><button class="min-h-11 font-bold text-success underline">Mark as delivered</button></form>{% endif %}
+          <label class="ml-auto flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" data-take checked class="size-5 accent-plum">In this trip</label>
+        </div>
+      </li>{% endfor %}</ol>
+    <form hidden data-token>{% csrf_token %}</form>
+  </section>
+</div>{% endif %}
+{% endblock %}

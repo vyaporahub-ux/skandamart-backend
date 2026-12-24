@@ -94,7 +94,7 @@ def order(request, number):
             except services.OrderError as error:
                 messages.error(request, error.message)
             return redirect(_order_link(found))
-    return render(request, 'panel/order.html', {'order': found, 'back': getattr(found, 'return_request', None), 'forms': forms, 'opened': opened, 'payment': found.payments.filter(status='captured').first(), 'refund_amount': services.refund_amount(found)}, status=400 if opened else 200)
+    return render(request, 'panel/order.html', {'order': found, 'back': getattr(found, 'return_request', None), 'forms': forms, 'opened': opened, 'payment': found.payments.filter(status='captured').first(), 'refund_amount': services.refund_amount(found), 'tiles': settings.MAP_TILES_URL, 'address': f'{found.line1}, {found.city}, {found.state} {found.pincode}, India'}, status=400 if opened else 200)
 
 
 def _act(found, action, values, by):
@@ -146,7 +146,7 @@ def labels(request):
         return redirect('panel:orders')
     for o in rows:
         o.barcode, o.qr = barcode_svg(o.number), qr_svg(settings.SITE_URL + _order_link(o))
-        o.map_qr = qr_svg(f'https://www.google.com/maps/search/?api=1&query={o.latitude},{o.longitude}') if o.latitude is not None else ''
+        o.map_qr = qr_svg(f'https://www.google.com/maps/search/?api=1&query={o.spot[0]},{o.spot[1]}') if o.spot else ''
         o.collect = o.total if o.payment_method == Order.Method.COD and o.payment_status == Paid.PENDING else 0
         o.pieces = sum(i.qty for i in o.items.all())
     query = request.GET.copy()

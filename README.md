@@ -154,6 +154,8 @@ If you turn on IP security in Fast2SMS, add your server's IP address there. If t
 
 An online order holds its stock for 30 minutes. If it isn't paid by then, it is cancelled and the stock is released. If the money arrives later, the order is marked **Refund due**. Refund buttons in the admin panel send the money back through Razorpay.
 
+**In the mobile app**, Razorpay opens on a page of this server (`/pay/…`): in the phone's browser for UPI, and inside the app for everything else. Checkout lists the ways to pay that your Razorpay account has turned on, and checks them again every hour. To add one, such as wallets or EMI, ask Razorpay to turn it on under **Account & Settings > Payment methods**. If Razorpay says the website isn't registered, add `https://api.skandamart.store` to your registered websites there as well.
+
 ### Cloudflare R2
 
 1. Create a bucket and an API token with read and write access to it. Fill in the `R2_` values in `.env`.
@@ -225,6 +227,15 @@ Customers delete their account in the app or at `/delete-account` on the website
 When a customer taps **Use my current location** on the website, `accounts/places.py` looks up the PIN code, city and state in OpenStreetMap. It sends the position rounded to about 100 metres, without a name or number.
 
 The free service allows one lookup a second for the whole shop and can be withdrawn at any time. If it doesn't answer, customers type their address as usual. A busy shop should put a paid service that works like Nominatim in `PLACES_URL`. An empty `PLACES_URL=` turns it off.
+
+## Deliveries
+
+**Deliveries** in the admin panel shows every new, packed and shipped order on a map and in a numbered list. It starts from the phone's own location, or from a place tapped on the map. Stops are listed nearest first, or as the shortest trip. Distances are in a straight line. Google Maps gives the roads.
+
+- The location a customer shared with their address is used first. The shop can correct it on the order's page, which never changes what the customer sees.
+- Without a shared location, the map shows the middle of the PIN code area with a dashed ring. Each PIN code is looked up once in OpenStreetMap, without the customer's name or address, and kept in the database.
+- The start location stays in the browser. The server never gets it.
+- The map pictures come from OpenStreetMap, which is free for a small team but can be withdrawn. `MAP_TILES_URL` switches to a paid service. The map itself is Leaflet, kept in `panel/static/panel/leaflet`.
 
 ## App problems
 

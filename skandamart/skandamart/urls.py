@@ -4,7 +4,7 @@ from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from api import pages
-from api.payment_page import payment_page, payment_page_done
+from api.payment_page import payment_page, payment_page_back, payment_page_done
 from api.views import health, invoice_page, sitemap
 
 urlpatterns = [
@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/v1/', include('api.urls')),
     path('api/invoice/<str:token>/', invoice_page, name='invoice'),
     path('pay/<str:token>/', payment_page, name='payment-page'),
+    path('pay/<str:token>/back/', payment_page_back, name='payment-page-back'),
     path('pay/<str:token>/done/', payment_page_done, name='payment-page-done'),
     path('health/', health),
     path('sitemap.xml', sitemap),

@@ -149,6 +149,9 @@ CODES_FROM_ONE_ADDRESS = env.int('CODES_FROM_ONE_ADDRESS', 200)
 # For a busy one, set the address of a paid service that works like Nominatim. Leave it empty to turn this off.
 PLACES_URL = env('PLACES_URL', default='https://nominatim.openstreetmap.org/reverse')
 
+# The pictures of the maps in the admin panel. The free OpenStreetMap service suits a small team.
+MAP_TILES_URL = env('MAP_TILES_URL', default='https://tile.openstreetmap.org/{z}/{x}/{y}.png')
+
 # --- Language and time ------------------------------------------------------
 
 LANGUAGE_CODE = 'en-in'

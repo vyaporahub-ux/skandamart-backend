@@ -26,6 +26,24 @@ def _my_turn():
     return False
 
 
+def find_pincode(pincode):
+    """((latitude, longitude) or None, whether the service answered). It only hears the PIN code, nothing about an order."""
+    if not settings.PLACES_URL or not _my_turn():
+        return None, False
+    try:
+        answer = requests.get(
+            settings.PLACES_URL.rstrip('/').removesuffix('/reverse') + '/search', timeout=6,
+            params={'format': 'jsonv2', 'postalcode': pincode, 'countrycodes': 'in', 'limit': 1},
+            headers={'User-Agent': f'SkandaMart/1.0 ({settings.SITE_URL})'},
+        )
+        answer.raise_for_status()
+        found = answer.json()
+        return ((float(found[0]['lat']), float(found[0]['lon'])) if found else None), True
+    except (requests.RequestException, ValueError, LookupError, TypeError) as error:
+        log.warning('Could not look up a PIN code: %s', type(error).__name__)
+        return None, False
+
+
 def town_at(latitude, longitude):
     """{'pincode', 'city', 'state'}, each empty when it isn't known. It never fails: people can always type their address."""
     # About 100 metres. Enough for a town, and it doesn't tell the service whose house this is.

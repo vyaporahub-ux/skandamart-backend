@@ -1,7 +1,7 @@
 from django.urls import path, re_path
 from django.views.generic import RedirectView
 
-from .views import auth, blog, catalog, chats, dashboard, interest, manage, orders
+from .views import auth, blog, catalog, chats, dashboard, deliveries, interest, manage, orders
 
 app_name = 'panel'
 
@@ -15,8 +15,11 @@ urlpatterns = [
     path('', dashboard.dashboard, name='dashboard'),
     path('orders/', orders.orders, name='orders'),
     path('orders/stickers/', orders.labels, name='labels'),
+    path('orders/<str:number>/place/', deliveries.set_place, name='set-place'),
     path('orders/<str:number>/invoice/', orders.invoice, name='invoice'),
     path('orders/<str:number>/', orders.order, name='order'),
+    path('deliveries/', deliveries.deliveries, name='deliveries'),
+    path('deliveries/area/', deliveries.pin_area, name='pin-area'),
     path('returns/', orders.returns, name='returns'),
     path('customers/', orders.customers, name='customers'),
     path('customers/<int:pk>/', orders.customer, name='customer'),

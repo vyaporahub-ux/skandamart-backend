@@ -167,7 +167,7 @@ class ManageTest(PanelTest):
     def test_order_steps(self):
         number = self.order(total=600)['id']
         page = f'orders/{number}/'
-        self.assertContains(self.client.get(f'/admin/{page}'), 'query=12.976700%2C77.601000')
+        self.assertContains(self.client.get(f'/admin/{page}'), 'destination=12.976700%2C77.601000')
         self.post(page, action='delivered')
         self.assertEqual(Order.objects.get().status, 'new')
         self.post(page, action='packed')

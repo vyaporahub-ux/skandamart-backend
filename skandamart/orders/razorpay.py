@@ -6,6 +6,7 @@ import uuid
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 
 log = logging.getLogger('skandamart.razorpay')
 API = 'https://api.razorpay.com/v1'
@@ -15,11 +16,11 @@ class RazorpayError(Exception):
     pass
 
 
-def _call(method, path, body=None, headers=None):
+def _call(method, path, body=None, headers=None, public=False):
     try:
         response = requests.request(
             method, f'{API}/{path}', json=body, headers=headers, timeout=15,
-            auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET),
+            auth=(settings.RAZORPAY_KEY_ID, '' if public else settings.RAZORPAY_KEY_SECRET),
         )
         data = response.json()
     except (requests.RequestException, ValueError) as error:
@@ -34,6 +35,43 @@ def _call(method, path, body=None, headers=None):
 
 def create_order(amount, receipt):
     return _call('POST', 'orders', {'amount': amount, 'currency': 'INR', 'receipt': receipt, 'notes': {'order': receipt}})
+
+
+WALLETS = {
+    'phonepe': 'PhonePe', 'amazonpay': 'Amazon Pay', 'mobikwik': 'MobiKwik', 'olamoney': 'Ola Money', 'airtelmoney': 'Airtel Money', 'freecharge': 'Freecharge',
+    'jiomoney': 'JioMoney', 'payzapp': 'PayZapp', 'paytm': 'Paytm', 'bajajpay': 'Bajaj Pay',
+}
+# Shown when Razorpay can't be asked. Its own page always shows what the account really has.
+USUAL_METHODS = {'methods': ['upi', 'card', 'netbanking'], 'wallets': [], 'banks': 0}
+
+
+def _enabled(value):
+    """The parts that are on, of {'name': true or details, …} or ['name', …]."""
+    if isinstance(value, dict):
+        return [name for name, on in value.items() if on]
+    return [str(name) for name in value] if isinstance(value, list) else []
+
+
+def payment_methods():
+    """The ways to pay that are turned on in the Razorpay account, for the shop's own list."""
+    key = f'razorpay-methods:{settings.RAZORPAY_KEY_ID}'
+    if found := cache.get(key):
+        return found
+    try:
+        data = _call('GET', 'methods', public=True)
+        wallets, banks = _enabled(data.get('wallet')), _enabled(data.get('netbanking'))
+        on = {
+            'upi': data.get('upi') or data.get('upi_intent'), 'card': any(data.get(k) for k in ('card', 'credit_card', 'debit_card')), 'netbanking': banks,
+            'wallet': wallets, 'emi': data.get('emi'), 'paylater': _enabled(data.get('paylater')),
+        }
+        found = {'methods': [name for name, value in on.items() if value], 'wallets': [WALLETS[w] for w in wallets if w in WALLETS], 'banks': len(banks)}
+    except (RazorpayError, AttributeError, TypeError):
+        found = {'methods': []}
+    if not found['methods']:
+        cache.set(key, USUAL_METHODS, 60)
+        return USUAL_METHODS
+    cache.set(key, found, 3600)
+    return found
 
 
 def fetch_payment(payment_id):

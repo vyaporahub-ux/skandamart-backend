@@ -36,6 +36,7 @@ urlpatterns = [
     path('orders/<str:number>/pay/', views.PayOrder.as_view()),
     path('orders/<str:number>/cancel/', views.CancelOrder.as_view()),
     path('orders/<str:number>/return/', views.ReturnOrder.as_view()),
+    path('payments/methods/', views.PaymentMethods.as_view()),
     path('payments/razorpay/done/', views.PaymentDone.as_view()),
     path('webhooks/razorpay/', views.razorpay_webhook),
     path('webhooks/whatsapp/', views.whatsapp_webhook),
