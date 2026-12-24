@@ -45,9 +45,20 @@ def visible_subcategories():
     return SubCategory.objects.filter(is_active=True, category__is_active=True).select_related('category')
 
 
+def business_data(shop):
+    """What customers may know about the business, for the policy and contact pages and the footer."""
+    place = ' '.join(filter(None, [shop.business_state, shop.business_pincode]))
+    return {
+        'legalName': shop.legal_name, 'address': ', '.join(filter(None, [shop.business_address, shop.business_city, place])), 'gstin': shop.gstin,
+        'email': shop.business_email, 'phone': shop.business_phone, 'hours': shop.support_hours, 'courtCity': shop.court_city,
+        'grievanceOfficer': {'name': shop.officer_name, 'designation': shop.officer_designation, 'email': shop.officer_email, 'phone': shop.officer_phone},
+    }
+
+
 def shop_options():
     shop = ShopSettings.load()
     return {
+        'business': business_data(shop),
         'codEnabled': shop.cod_enabled,
         'onlineEnabled': shop.online_enabled and bool(settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET),
         'notice': shop.notice,

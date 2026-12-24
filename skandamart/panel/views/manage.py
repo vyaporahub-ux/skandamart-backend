@@ -1,11 +1,13 @@
 from django.conf import settings
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.utils.html import format_html
 
 from accounts.models import User
 from catalog.models import ShopSettings
 from orders.models import Coupon, Order
+from support.models import AppProblem
 
 from ..access import owner_only, staff_only
 from ..forms import CouponForm, SettingsForm, TeamForm
@@ -54,6 +56,17 @@ def team(request):
             Column('Status', lambda p: tag('Blocked', BAD) if not p.is_active else tag('Active', GOOD) if p.has_usable_password() else tag('No password yet', WAIT)),
         ],
     ))
+
+
+@owner_only
+def app_problems(request):
+    """What went wrong inside the mobile app, newest first."""
+    if request.method == 'POST':
+        done = AppProblem.objects.filter(pk=request.POST.get('fixed', '0')) if request.POST.get('fixed', '').isdecimal() else AppProblem.objects.none()
+        done.delete()
+        messages.success(request, 'Marked as fixed. It comes back if it happens again.')
+        return redirect('panel:app-problems')
+    return render(request, 'panel/problems.html', {'page': Paginator(AppProblem.objects.all(), 20).get_page(request.GET.get('page'))})
 
 
 @owner_only

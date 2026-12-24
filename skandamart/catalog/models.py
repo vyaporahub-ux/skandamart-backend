@@ -159,6 +159,14 @@ class ShopSettings(models.Model):
     business_phone = models.CharField('Customer care number', max_length=20, blank=True)
     business_email = models.EmailField('Customer care email', blank=True)
 
+    # Shown on the website's policy and contact pages, with the details above
+    support_hours = models.CharField('Customer care hours', max_length=80, blank=True, help_text='For example: Monday to Saturday, 10 am to 6 pm.')
+    court_city = models.CharField('City for disputes', max_length=80, blank=True, help_text='The city whose courts handle disputes.')
+    officer_name = models.CharField('Grievance officer', max_length=80, blank=True, help_text='The person who answers complaints. Indian online shops must name one.')
+    officer_designation = models.CharField('Their position', max_length=80, blank=True)
+    officer_email = models.EmailField('Their email', blank=True)
+    officer_phone = models.CharField('Their phone number', max_length=20, blank=True)
+
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)

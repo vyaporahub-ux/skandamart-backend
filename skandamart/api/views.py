@@ -22,6 +22,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.codes import check_code, clean_phone, client_ip, create_code, forget_code, wait_seconds
+from accounts.authentication import read_token
+from accounts.leave import check_can_leave, delete_account
 from accounts.models import Address, AuthToken, User
 from accounts.states import STATES
 from blog.models import Post
@@ -37,6 +39,8 @@ from orders import razorpay, services
 from orders.models import Invoice, Order, OrderItem, WebhookEvent
 from orders.services import OrderError
 
+from support.problems import record_problem
+
 from . import serializers as s
 from .pages import POSTS_ON_PAGE
 from .seo import post_seo, product_seo
@@ -45,6 +49,14 @@ log = logging.getLogger('skandamart.api')
 
 
 # --- Login ------------------------------------------------------------------
+
+def _give_cookie(response, token):
+    response.set_cookie(
+        settings.CUSTOMER_COOKIE, token, max_age=settings.CUSTOMER_TOKEN_DAYS * 86400,
+        httponly=True, samesite='Lax', secure=not settings.DEBUG, path='/api/',
+    )
+    return response
+
 
 class SendCode(APIView):
     """Sends a 6-digit login code on WhatsApp."""
@@ -95,12 +107,7 @@ class VerifyCode(APIView):
         body = {'user': s.MeSerializer(user).data, 'isNew': not user.name}
         if data.validated_data['client'] == 'app':
             return Response({**body, 'token': token})
-        response = Response(body)
-        response.set_cookie(
-            settings.CUSTOMER_COOKIE, token, max_age=settings.CUSTOMER_TOKEN_DAYS * 86400,
-            httponly=True, samesite='Lax', secure=not settings.DEBUG, path='/api/',
-        )
-        return response
+        return _give_cookie(Response(body), token)
 
 
 class Logout(APIView):
@@ -115,6 +122,63 @@ class Logout(APIView):
         return response
 
 
+class LogoutAll(APIView):
+    """Logs the customer out on every phone and browser, also this one. For a lost or sold phone."""
+
+    @extend_schema(request=None, responses=dict, tags=['Login'])
+    def post(self, request):
+        AuthToken.objects.filter(user=request.user).delete()
+        response = Response({'ok': True})
+        response.delete_cookie(settings.CUSTOMER_COOKIE, path='/api/')
+        return response
+
+
+class DeleteCode(APIView):
+    """Sends a WhatsApp code that proves the customer wants their account deleted."""
+
+    @extend_schema(request=None, responses=dict, tags=['Account'])
+    def post(self, request):
+        check_can_leave(request.user)
+        phone = request.user.phone
+        code = create_code('delete', phone, client_ip(request))
+        try:
+            send_login_code(phone, code)
+        except WhatsAppError as error:
+            forget_code('delete', phone)
+            log.error('Code for deleting an account not sent: %s', error)
+            raise OrderError('We couldn’t send the WhatsApp message. Please try again.', 502) from error
+        return Response({'ok': True, 'retryIn': wait_seconds(), 'testMode': not settings.WHATSAPP_LIVE})
+
+
+class DeleteAccount(APIView):
+    """Deletes the account for good. Past orders and invoices stay with the shop, as tax law requires."""
+
+    @extend_schema(request=s.CodeInput, responses=dict, tags=['Account'])
+    def post(self, request):
+        data = s.CodeInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        check_can_leave(request.user)
+        check_code('delete', request.user.phone, data.validated_data['code'])
+        delete_account(request.user)
+        response = Response({'ok': True})
+        response.delete_cookie(settings.CUSTOMER_COOKIE, path='/api/')
+        return response
+
+
+class ReportProblem(APIView):
+    """The mobile app says that something in it went wrong."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(request=s.ProblemInput, responses=dict, tags=['App'])
+    def post(self, request):
+        data = s.ProblemInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        record_problem(**data.validated_data)
+        return Response({'ok': True})
+
+
 @extend_schema(tags=['Account'])
 class Me(generics.RetrieveUpdateAPIView):
     serializer_class = s.MeSerializer
@@ -122,6 +186,12 @@ class Me(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        token = request.COOKIES.get(settings.CUSTOMER_COOKIE)
+        # Using the shop renews the login, so the browser must keep its cookie longer too.
+        return _give_cookie(response, token) if token and token == read_token(request) else response
 
 
 class MyEmail(APIView):

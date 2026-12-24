@@ -89,6 +89,14 @@ class AuthToken(models.Model):
         cls.objects.create(user=user, digest=cls.hash(token), expires_at=expires)
         return token
 
+    def renew(self):
+        """Keeps people who use the shop logged in. It writes at most once a day for each login."""
+        now = timezone.now()
+        until = min(now + timedelta(days=settings.CUSTOMER_TOKEN_DAYS), self.created_at + timedelta(days=settings.CUSTOMER_TOKEN_MOST_DAYS))
+        if until - self.expires_at > timedelta(days=1):
+            AuthToken.objects.filter(pk=self.pk).update(expires_at=until)
+            self.expires_at = until
+
 
 class OneTimeCode(models.Model):
     """The latest code for one person and purpose."""

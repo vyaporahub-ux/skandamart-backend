@@ -39,6 +39,7 @@ urlpatterns = [
     path('reports/', dashboard.reports, name='reports'),
     re_path(r'^reports/(?P<name>sales-by-day|best-sellers|sales-by-category)\.csv$', dashboard.report_file, name='report-file'),
     path('team/', manage.team, name='team'),
+    path('app-problems/', manage.app_problems, name='app-problems'),
     path('settings/', manage.shop_settings, name='settings'),
     path('settings/clear-sample/', dashboard.clear_sample, name='clear-sample'),
     path('favicon.ico', RedirectView.as_view(url='/static/panel/favicon.ico')),

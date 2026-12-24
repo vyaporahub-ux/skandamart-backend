@@ -111,6 +111,18 @@ class OrderInput(QuoteInput):
     clientRef = serializers.CharField(max_length=64, allow_blank=True, default='')
 
 
+class CodeInput(serializers.Serializer):
+    code = serializers.CharField(max_length=6, error_messages={'required': 'Enter the 6-digit code.', 'blank': 'Enter the 6-digit code.'})
+
+
+class ProblemInput(serializers.Serializer):
+    message = serializers.CharField(max_length=1000)
+    stack = serializers.CharField(max_length=20000, required=False, allow_blank=True)
+    screen = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    version = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    system = serializers.CharField(max_length=40, required=False, allow_blank=True)
+
+
 class SeenInput(serializers.Serializer):
     client = serializers.ChoiceField(['web', 'app'], default='web')
 

@@ -131,13 +131,19 @@ LOGIN_URL = 'panel:login'
 SESSION_COOKIE_NAME = 'sm_admin'
 SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_PATH = '/admin'
+# A login lasts this long after the customer last used the shop, and never longer than a year.
 CUSTOMER_TOKEN_DAYS = 30
+CUSTOMER_TOKEN_MOST_DAYS = 365
 CUSTOMER_COOKIE = 'sm_session'
 # Set to 1 only when a proxy that you control adds X-Forwarded-For.
 TRUST_PROXY = env.bool('TRUST_PROXY', False)
 
 # Limits on login attempts and on how often a code can be sent. Off while DEBUG is on, so testing is easy.
 RATE_LIMITS = env.bool('RATE_LIMITS', not DEBUG)
+
+# Each phone number gets at most 5 codes an hour. One internet address may ask for more, because everyone on
+# the website arrives through Vercel's addresses, and mobile networks share theirs too.
+CODES_FROM_ONE_ADDRESS = env.int('CODES_FROM_ONE_ADDRESS', 200)
 
 # --- Language and time ------------------------------------------------------
 

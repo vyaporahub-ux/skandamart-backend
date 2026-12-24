@@ -399,6 +399,7 @@ class SettingsForm(CleanMixin, forms.ModelForm):
         fields = [
             'online_enabled', 'cod_enabled', 'delivery_charge', 'free_delivery_above', 'low_stock_at', 'return_days', 'notice',
             'legal_name', 'gstin', 'business_address', 'business_city', 'business_state', 'business_pincode', 'business_phone', 'business_email',
+            'support_hours', 'court_city', 'officer_name', 'officer_designation', 'officer_email', 'officer_phone',
         ]
         help_texts = {'cod_enabled': 'The customer pays the courier in cash.'}
 

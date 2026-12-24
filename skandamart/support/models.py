@@ -25,3 +25,22 @@ class Message(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=['chat', 'ref'], name='chat_message_once')]
         indexes = [models.Index(fields=['chat', 'id'], name='chat_message_order')]
+
+
+class AppProblem(models.Model):
+    """Something that went wrong inside the mobile app. The same problem is kept once and counted. It holds nothing about the customer."""
+
+    MOST = 300
+
+    digest = models.CharField(max_length=64, unique=True)
+    message = models.CharField(max_length=300)
+    stack = models.TextField(blank=True)
+    screen = models.CharField(max_length=120, blank=True)
+    version = models.CharField(max_length=20, blank=True)
+    system = models.CharField(max_length=40, blank=True)
+    times = models.PositiveIntegerField(default=1)
+    first_at = models.DateTimeField(auto_now_add=True)
+    last_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ['-last_at']

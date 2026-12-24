@@ -25,7 +25,7 @@ def _values(order, kind):
 
 def notify_order(order, kind):
     """Queues an update. It goes out only after the order itself is safely saved."""
-    if order.is_sample:
+    if order.is_sample or not order.user.phone:
         return
     if settings.WHATSAPP_LIVE and not settings.WHATSAPP['TEMPLATES'][kind]:
         return  # this update has no template yet, so it is turned off

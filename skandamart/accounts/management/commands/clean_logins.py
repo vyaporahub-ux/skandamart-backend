@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from accounts.models import AuthToken, OneTimeCode, RateEvent
 from catalog.views_log import forget_old_views
+from support.problems import forget_old_problems
 
 
 class Command(BaseCommand):
@@ -17,5 +18,6 @@ class Command(BaseCommand):
         AuthToken.objects.filter(expires_at__lt=now).delete()
         RateEvent.objects.filter(created_at__lt=now - timedelta(hours=2)).delete()
         forget_old_views()
+        forget_old_problems()
         call_command('clearsessions')
         self.stdout.write('Done.')

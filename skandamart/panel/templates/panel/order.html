@@ -36,7 +36,7 @@
   <div class="space-y-6 print:mt-6">
     <section class="card"><h2 class="mb-4 text-xl">Deliver to</h2>
       <address class="leading-relaxed not-italic"><b>{{ order.name }}</b><br>{{ order.line1 }}<br>{% if order.landmark %}Near {{ order.landmark }}<br>{% endif %}{{ order.city }}, {{ order.state }} {{ order.pincode }}<br><a href="tel:+91{{ order.phone }}" class="font-bold text-plum underline">{{ order.phone|phone }}</a></address>
-      <a class="btn-line mt-4 mr-2 print:hidden" href="{% url 'panel:chats' %}?customer={{ order.user_id }}">{% icon "chat" "size-4" %}Message customer</a>
+      {% if order.user.phone %}<a class="btn-line mt-4 mr-2 print:hidden" href="{% url 'panel:chats' %}?customer={{ order.user_id }}">{% icon "chat" "size-4" %}Message customer</a>{% else %}<p class="mt-3 text-grey">This customer has deleted their account.</p>{% endif %}
       {% if order.latitude is not None %}<a class="btn-line mt-4 print:hidden" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ order.latitude|stringformat:'s' }}%2C{{ order.longitude|stringformat:'s' }}">{% icon "pin" "size-4" %}Open in Google Maps</a>{% endif %}</section>
     <section class="card"><h2 class="mb-4 text-xl">Payment</h2><p class="font-bold">{{ order.get_payment_method_display }}</p><p class="text-grey">{{ order.get_payment_status_display }}</p>{% if payment %}<p class="mt-2 text-sm break-all text-grey print:hidden">Razorpay {{ payment.razorpay_payment_id }}</p>{% endif %}</section>
     {% if order.tracking %}<section class="card"><h2 class="mb-4 text-xl">Courier</h2><p class="font-bold">{{ order.courier }}</p><p class="break-all text-grey">{{ order.tracking }}</p></section>{% endif %}

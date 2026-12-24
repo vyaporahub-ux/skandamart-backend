@@ -210,6 +210,20 @@ Every order update and new product is also kept on the customer's **Notification
 
 This is personal data, so the shop tells customers about it: in the login window, in the privacy policy, and as **Recently viewed** on their home page. They can clear it or turn it off in their profile, and `clean_logins` deletes it after 90 days. If you change what is collected, change those texts too. The rules are in `catalog/views_log.py`.
 
+## Logins and deleting an account
+
+A login lasts until 30 days after the customer last used the shop, and a year at most. `accounts/models.py` renews it by itself. `POST auth/logout-all/` ends it on every device.
+
+Customers delete their account in the app or at `/delete-account` on the website, with a WhatsApp code. `accounts/leave.py` has the rules:
+
+- It waits until every order, return and refund is finished.
+- Without orders, everything is deleted.
+- With orders, the name, number, email, addresses, chat, notifications, viewed products and logins are deleted. Orders and invoices stay, because tax law requires it. Ask your accountant how long to keep them.
+
+## App problems
+
+When a screen of the mobile app fails, it is listed in the admin panel under **App problems**, for the owner only. The same problem is counted, not repeated. Numbers and email addresses are removed, and `clean_logins` deletes it after 90 days.
+
 ## API
 
 Everything is under `/api/v1/`. The app sends `Authorization: Bearer <token>`. The website uses a cookie that scripts can't read. Errors look like `{"error": "text to show", "fields": {...}}`.
@@ -240,6 +254,12 @@ Everything is under `/api/v1/`. The app sends `Authorization: Bearer <token>`. T
 Prices, stock and totals are always worked out here, never taken from the website or app.
 
 ## Go live
+
+At any time, this lists what is still missing and how to fix it. It never shows a secret:
+
+```bash
+python manage.py check_live
+```
 
 1. Use MySQL or PostgreSQL (`DATABASE_URL`, in UTF-8) and, if you run more than one server process, Redis (`REDIS_URL`) so they share the cached catalogue.
 2. Set `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and all keys. Django won't start live without WhatsApp and email.

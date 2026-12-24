@@ -24,7 +24,10 @@ class CustomerTokenAuthentication(BaseAuthentication):
             .filter(digest=AuthToken.hash(token), expires_at__gt=timezone.now(), user__is_active=True)
             .first()
         )
-        return (found.user, found) if found else None
+        if not found:
+            return None
+        found.renew()
+        return found.user, found
 
     def authenticate_header(self, request):
         return 'Bearer'

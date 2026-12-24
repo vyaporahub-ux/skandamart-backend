@@ -38,7 +38,8 @@
   "line": "<line x1=\"4\" y1=\"12\" x2=\"20\" y2=\"12\"></line>",
   "undo": "<polyline points=\"9 14 4 9 9 4\"></polyline><path d=\"M20 20v-7a4 4 0 0 0-4-4H4\"></path>",
   "redo": "<polyline points=\"15 14 20 9 15 4\"></polyline><path d=\"M4 20v-7a4 4 0 0 1 4-4h12\"></path>",
-  "eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"
+  "eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+  "alert": "<path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01\"/>"
  },
  "art": {
   "bottle": "<rect x=\"84\" y=\"18\" width=\"32\" height=\"24\" rx=\"6\" fill=\"#1E0A36\"></rect><path d=\"M86 42h28v10c0 10 14 14 14 32v84a14 14 0 0 1-14 14H86a14 14 0 0 1-14-14V84c0-18 14-22 14-32z\" fill=\"COLOR\"></path><path d=\"M114 52c0 10 14 14 14 32v84a14 14 0 0 1-14 14h-8V42h8z\" fill=\"#1E0A36\" opacity=\"0.16\"></path><rect x=\"82\" y=\"86\" width=\"7\" height=\"68\" rx=\"3.5\" fill=\"#FFFFFF\" opacity=\"0.32\"></rect><rect x=\"72\" y=\"118\" width=\"56\" height=\"10\" fill=\"#FFB81C\"></rect>",

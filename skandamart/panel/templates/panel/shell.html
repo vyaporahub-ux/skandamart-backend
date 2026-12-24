@@ -34,6 +34,7 @@
         {% if request.user.is_superuser %}
         <div><p class="menu-title">Manage</p><ul class="space-y-0.5">
           <li><a class="menu-item" href="{% url 'panel:team' %}" {% current 'team' %}>{% icon "team" %}Team</a></li>
+          <li><a class="menu-item" href="{% url 'panel:app-problems' %}" {% current 'app-problems' %}>{% icon "alert" %}App problems</a></li>
           <li><a class="menu-item" href="{% url 'panel:settings' %}" {% current 'settings' %}>{% icon "settings" %}Settings</a></li>
         </ul></div>
         {% endif %}

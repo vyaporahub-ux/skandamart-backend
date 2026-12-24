@@ -62,7 +62,7 @@ def create_code(purpose, target, ip):
         raise CodeError(f'Please wait {seconds} seconds before asking for another code.', 429, retryIn=seconds)
     busy = 'Too many codes requested. Please try again in an hour.'
     check_limit(f'code:{purpose}:{target}', 5, busy)
-    check_limit(f'code-ip:{ip}', 20, busy)
+    check_limit(f'code-ip:{ip}', settings.CODES_FROM_ONE_ADDRESS, busy)
     count_event(f'code:{purpose}:{target}')
     count_event(f'code-ip:{ip}')
     code = f'{secrets.randbelow(1_000_000):06d}'
